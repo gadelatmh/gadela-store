@@ -241,7 +241,7 @@
                         3. Receipt Scanner & Pay
                     </button>
                     <button type="button" onclick="switchAdminTab('publish')" id="admintab-publish" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">
-                        4. GitHub Live Sync & PIN
+                        4. Cloud Sync & PIN
                     </button>
                 </div>
 
@@ -408,14 +408,39 @@
                     </div>
                 </div>
 
-                <!-- Tab 4: GitHub Live Sync & PIN -->
+                <!-- Tab 4: Cloud Sync, Visitor Baseline & PIN -->
                 <div id="admin-panel-publish" class="hidden space-y-5">
+                    <div class="bg-zinc-900/70 border border-emerald-700/50 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-sm font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-satellite-dish"></i> Live Online Store Sync (All Devices)
+                            </h4>
+                            <span id="cloud-sync-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300">
+                                Connecting...
+                            </span>
+                        </div>
+                        <p class="text-xs text-zinc-300 leading-relaxed">
+                            This automatically creates and shares a live online record ID so visitors, receipts, and <strong>PAID / UNPAID</strong> updates sync between your phone, laptop, and other browsers.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <input type="text" id="shared-cloud-blob-id" placeholder="Shared Sync ID (auto-created)"
+                                   class="flex-1 min-w-[200px] bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
+                            <button type="button" onclick="applyCustomCloudBlobId()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
+                                Link Sync ID
+                            </button>
+                            <button type="button" onclick="forcePullCloudNow()" class="bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer">
+                                Refresh Now
+                            </button>
+                        </div>
+                        <p id="shared-cloud-url-preview" class="text-[11px] font-mono text-zinc-500 break-all"></p>
+                    </div>
+
                     <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
                         <h4 class="text-sm font-bold text-yellow-400 uppercase tracking-wider flex items-center gap-2">
-                            <i class="fa-solid fa-cloud-arrow-up"></i> How to Update Everyone's Phone After GitHub Launch
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Optional Static GitHub Backup (<code class="text-yellow-300">gadela-catalog.json</code>)
                         </h4>
                         <p class="text-xs text-zinc-300 leading-relaxed">
-                            1. Add your photos/videos above using media links (for example, upload files to your GitHub repo or Cloudinary/ImgBB and paste the links).<br>
+                            1. Add your photos/videos above using media links.<br>
                             2. Click <strong>"Copy Store Data JSON"</strong> or <strong>"Download gadela-catalog.json"</strong> below.<br>
                             3. Upload/paste that into <code class="text-yellow-300 bg-zinc-950 px-1.5 py-0.5 rounded">gadela-catalog.json</code> in your GitHub repository.
                         </p>
@@ -428,6 +453,19 @@
                             </button>
                         </div>
                         <textarea id="json-export-box" rows="4" readonly class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-zinc-400 outline-none"></textarea>
+                    </div>
+
+                    <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
+                        <h4 class="text-sm font-bold text-emerald-400 uppercase tracking-wider">Set / Sync Shared Visitor Count</h4>
+                        <p class="text-xs text-zinc-400">
+                            Enter a visitor count here to push that number to the shared online store counter right away.
+                        </p>
+                        <div class="flex gap-2 max-w-sm">
+                            <input type="number" id="baseline-visitor-input" min="1" placeholder="e.g. 36" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                            <button type="button" onclick="setVisitorBaseline()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
+                                Set Count
+                            </button>
+                        </div>
                     </div>
 
                     <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
@@ -482,7 +520,7 @@
                     <div class="inline-flex items-center gap-2 bg-zinc-950/90 border border-zinc-800 px-3 py-1.5 rounded-full text-xs text-zinc-400">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span data-i18n="storeVisitorsLabel">Store Visitors:</span>
-                        <strong id="visitor-count-header" class="text-white font-bold tracking-wide">0</strong>
+                        <strong id="visitor-count-header" class="text-white font-bold tracking-wide">1</strong>
                     </div>
                 </div>
             </div>
@@ -768,7 +806,7 @@
             <div class="flex items-center gap-4">
                 <span class="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
                     <i class="fa-solid fa-eye text-yellow-400"></i>
-                    <span><span data-i18n="footerVisitors">Visitors:</span> <strong id="visitor-count-footer" class="text-zinc-200">0</strong></span>
+                    <span><span data-i18n="footerVisitors">Visitors:</span> <strong id="visitor-count-footer" class="text-zinc-200">1</strong></span>
                 </span>
                 <button type="button" onclick="openAdminModal()" aria-label="Studio" class="text-zinc-700 hover:text-zinc-400 transition-colors inline-flex items-center justify-center w-6 h-6 rounded text-xs cursor-pointer">
                     <span aria-hidden="true">⌘</span>
@@ -778,48 +816,138 @@
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 5: REAL-TIME CLOUD SYNC MODULE (RECEIPTS & VISITOR COUNT)     -->
+    <!-- SECTION 5: REAL-TIME CLOUD SYNC MODULE (JSONBLOB + FIREBASE FALLBACK)  -->
     <!-- ===================================================================== -->
     <script type="module">
-        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-        import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-        import { getFirestore, collection, doc, getDoc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+        const JSONBLOB_API_BASE = 'https://jsonblob.com/api/jsonBlob';
+        const DEFAULT_SHARED_BLOB_ID = '019ad35c-7803-7b64-a355-3517488055e4';
+        const BLOB_ID_STORAGE_KEY = 'gadela_shared_blob_id_v1';
 
-        const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'gadela-store-default';
+        function getActiveBlobId() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const fromUrl = (params.get('sync') || '').trim();
+                if (fromUrl) {
+                    localStorage.setItem(BLOB_ID_STORAGE_KEY, fromUrl);
+                    return fromUrl;
+                }
+                const saved = (localStorage.getItem(BLOB_ID_STORAGE_KEY) || '').trim();
+                if (saved) return saved;
+                localStorage.setItem(BLOB_ID_STORAGE_KEY, DEFAULT_SHARED_BLOB_ID);
+                return DEFAULT_SHARED_BLOB_ID;
+            } catch (e) {
+                return DEFAULT_SHARED_BLOB_ID;
+            }
+        }
 
-        window.gadelaCloud = {
-            enabled: false,
-            db: null,
-            user: null,
-            appId,
-            recordsUnsub: null,
-            visitorUnsub: null,
-            syncOrderReceipt,
-            updateReceiptStatusCloud,
-            lookupReceiptCloud
+        function updateSyncBadge(text, isOnline = true) {
+            const badge = document.getElementById('cloud-sync-status-badge');
+            const inputEl = document.getElementById('shared-cloud-blob-id');
+            const urlPreview = document.getElementById('shared-cloud-url-preview');
+            const blobId = getActiveBlobId();
+
+            if (inputEl && document.activeElement !== inputEl) {
+                inputEl.value = blobId;
+            }
+            if (urlPreview) {
+                urlPreview.textContent = `Live Blob Endpoint: ${JSONBLOB_API_BASE}/${blobId}`;
+            }
+            if (badge) {
+                badge.textContent = text;
+                badge.className = isOnline
+                    ? 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 font-semibold'
+                    : 'text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-400';
+            }
+        }
+
+        let cloudStateCache = {
+            visitorCount: 0,
+            receipts: {},
+            updatedAt: 0
         };
+        let writeQueuePromise = Promise.resolve();
+        let hasIncrementedThisSession = false;
 
-        function getReceiptsCollectionRef() {
-            return collection(window.gadelaCloud.db, 'artifacts', window.gadelaCloud.appId, 'public', 'data', 'gadela_receipts');
+        async function fetchRemoteBlobData(blobId) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 4500);
+            try {
+                const res = await fetch(`${JSONBLOB_API_BASE}/${encodeURIComponent(blobId)}`, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                return data && typeof data === 'object' ? data : null;
+            } catch (err) {
+                return null;
+            } finally {
+                clearTimeout(timer);
+            }
         }
 
-        function getReceiptDocRef(orderId) {
-            return doc(window.gadelaCloud.db, 'artifacts', window.gadelaCloud.appId, 'public', 'data', 'gadela_receipts', String(orderId));
+        async function pushRemoteBlobData(blobId, payload) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 4500);
+            try {
+                const res = await fetch(`${JSONBLOB_API_BASE}/${encodeURIComponent(blobId)}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
+                return res.ok;
+            } catch (err) {
+                return false;
+            } finally {
+                clearTimeout(timer);
+            }
         }
 
-        function getVisitorDocRef() {
-            return doc(window.gadelaCloud.db, 'artifacts', window.gadelaCloud.appId, 'public', 'data', 'store_metrics', 'visitors');
+        function enqueueBlobMutation(mutatorFn) {
+            writeQueuePromise = writeQueuePromise.then(async () => {
+                const blobId = getActiveBlobId();
+                const latest = await fetchRemoteBlobData(blobId);
+                const base = {
+                    visitorCount: Math.max(
+                        Number(latest?.visitorCount || 0),
+                        Number(cloudStateCache.visitorCount || 0),
+                        Number(window.currentDisplayedVisitors || 0)
+                    ),
+                    receipts: {
+                        ...(window.loadReceiptRecords ? window.loadReceiptRecords() : {}),
+                        ...(cloudStateCache.receipts || {}),
+                        ...(latest?.receipts && typeof latest.receipts === 'object' ? latest.receipts : {})
+                    },
+                    updatedAt: Date.now()
+                };
+
+                const next = await mutatorFn(base);
+                cloudStateCache = next;
+
+                if (typeof next.visitorCount === 'number' && next.visitorCount > 0 && typeof window.updateVisitorBadges === 'function') {
+                    window.updateVisitorBadges(next.visitorCount);
+                }
+                if (next.receipts && typeof window.applyCloudReceiptsSnapshot === 'function') {
+                    window.applyCloudReceiptsSnapshot(next.receipts);
+                }
+
+                const ok = await pushRemoteBlobData(blobId, next);
+                updateSyncBadge(ok ? 'Live Sync Active' : 'Local Cache Mode', ok);
+            }).catch(() => {});
+            return writeQueuePromise;
         }
 
         async function syncOrderReceipt(orderPayload) {
-            if (!window.gadelaCloud.enabled || !window.gadelaCloud.user || !orderPayload?.orderId) return;
-            try {
-                const ref = getReceiptDocRef(orderPayload.orderId);
-                const snap = await getDoc(ref);
-                const existing = snap.exists() ? snap.data() : {};
-
-                const mergedRecord = {
+            if (!orderPayload?.orderId) return;
+            await enqueueBlobMutation((curr) => {
+                const existing = curr.receipts[orderPayload.orderId] || {};
+                curr.receipts[orderPayload.orderId] = {
                     orderId: orderPayload.orderId,
                     paid: Boolean(existing.paid),
                     paidAt: existing.paidAt || null,
@@ -833,21 +961,15 @@
                         : (existing.items || []),
                     updatedAt: Date.now()
                 };
-
-                await setDoc(ref, mergedRecord, { merge: true });
-                if (typeof window.mergeCloudReceiptRecord === 'function') {
-                    window.mergeCloudReceiptRecord(mergedRecord);
-                }
-            } catch (err) {
-                console.warn('Cloud receipt sync failed:', err);
-            }
+                curr.updatedAt = Date.now();
+                return curr;
+            });
         }
 
         async function updateReceiptStatusCloud(record) {
-            if (!window.gadelaCloud.enabled || !window.gadelaCloud.user || !record?.orderId) return;
-            try {
-                const ref = getReceiptDocRef(record.orderId);
-                await setDoc(ref, {
+            if (!record?.orderId) return;
+            await enqueueBlobMutation((curr) => {
+                curr.receipts[record.orderId] = {
                     orderId: record.orderId,
                     paid: Boolean(record.paid),
                     paidAt: record.paidAt || null,
@@ -858,122 +980,136 @@
                     deliveryAddress: record.deliveryAddress || '—',
                     items: record.items || [],
                     updatedAt: Date.now()
-                }, { merge: true });
-            } catch (err) {
-                console.warn('Cloud receipt status update failed:', err);
-            }
+                };
+                curr.updatedAt = Date.now();
+                return curr;
+            });
         }
 
         async function lookupReceiptCloud(orderId) {
-            if (!window.gadelaCloud.enabled || !window.gadelaCloud.user || !orderId) return null;
-            try {
-                const snap = await getDoc(getReceiptDocRef(orderId));
-                if (snap.exists()) {
-                    const data = snap.data();
-                    if (typeof window.mergeCloudReceiptRecord === 'function') {
-                        window.mergeCloudReceiptRecord(data);
-                    }
-                    return data;
+            if (!orderId) return null;
+            const blobId = getActiveBlobId();
+            const remote = await fetchRemoteBlobData(blobId);
+            const rec = remote?.receipts?.[orderId] || null;
+            if (rec) {
+                cloudStateCache.receipts[orderId] = rec;
+                if (typeof window.mergeCloudReceiptRecord === 'function') {
+                    window.mergeCloudReceiptRecord(rec);
                 }
-            } catch (err) {
-                console.warn('Cloud receipt lookup failed:', err);
             }
-            return null;
+            return rec;
         }
 
-        function startCloudSubscriptions() {
-            if (!window.gadelaCloud.enabled || !window.gadelaCloud.user) return;
-
-            if (!window.gadelaCloud.recordsUnsub) {
-                window.gadelaCloud.recordsUnsub = onSnapshot(
-                    getReceiptsCollectionRef(),
-                    (snapshot) => {
-                        const cloudMap = {};
-                        snapshot.forEach((docSnap) => {
-                            const d = docSnap.data();
-                            if (d && d.orderId) {
-                                cloudMap[d.orderId] = d;
-                            }
-                        });
-                        if (typeof window.applyCloudReceiptsSnapshot === 'function') {
-                            window.applyCloudReceiptsSnapshot(cloudMap);
-                        }
-                    },
-                    (err) => {
-                        console.warn('Receipts subscription error:', err);
-                    }
-                );
-            }
-
-            if (!window.gadelaCloud.visitorUnsub) {
-                window.gadelaCloud.visitorUnsub = onSnapshot(
-                    getVisitorDocRef(),
-                    (snap) => {
-                        if (snap.exists()) {
-                            const count = Number(snap.data()?.count || 0);
-                            if (count > 0 && typeof window.updateVisitorBadges === 'function') {
-                                window.updateVisitorBadges(count);
-                            }
-                        }
-                    },
-                    (err) => {
-                        console.warn('Visitor subscription error:', err);
-                    }
-                );
-            }
+        async function setSharedVisitorCountCloud(targetCount) {
+            const safeNum = Math.max(1, Number(targetCount) || 1);
+            await enqueueBlobMutation((curr) => {
+                curr.visitorCount = safeNum;
+                curr.updatedAt = Date.now();
+                return curr;
+            });
         }
 
-        async function incrementCloudVisitorCount() {
-            if (!window.gadelaCloud.enabled || !window.gadelaCloud.user) return;
-            try {
-                const visitorRef = getVisitorDocRef();
-                const snap = await getDoc(visitorRef);
-                const currentCount = snap.exists() ? Number(snap.data()?.count || 0) : 0;
-                const nextCount = currentCount + 1;
-                await setDoc(visitorRef, { count: nextCount, updatedAt: Date.now() }, { merge: true });
-                if (typeof window.updateVisitorBadges === 'function') {
-                    window.updateVisitorBadges(nextCount);
+        async function pullLatestFromCloud(shouldIncrementSession = false) {
+            const blobId = getActiveBlobId();
+            const remote = await fetchRemoteBlobData(blobId);
+
+            if (remote) {
+                const remoteVisitors = Number(remote.visitorCount || 0);
+                const remoteReceipts = remote.receipts && typeof remote.receipts === 'object' ? remote.receipts : {};
+
+                cloudStateCache = {
+                    visitorCount: remoteVisitors,
+                    receipts: remoteReceipts,
+                    updatedAt: Number(remote.updatedAt || Date.now())
+                };
+
+                if (Object.keys(remoteReceipts).length > 0 && typeof window.applyCloudReceiptsSnapshot === 'function') {
+                    window.applyCloudReceiptsSnapshot(remoteReceipts);
                 }
-            } catch (err) {
-                console.warn('Cloud visitor increment failed:', err);
-            }
-        }
 
-        async function initGadelaCloud() {
-            if (!hasFirebaseConfig) {
+                if (shouldIncrementSession && !hasIncrementedThisSession) {
+                    hasIncrementedThisSession = true;
+                    const nextCount = Math.max(1, remoteVisitors + 1, Number(window.currentDisplayedVisitors || 1));
+                    if (typeof window.updateVisitorBadges === 'function') {
+                        window.updateVisitorBadges(nextCount);
+                    }
+                    await enqueueBlobMutation((curr) => {
+                        curr.visitorCount = Math.max(Number(curr.visitorCount || 0), remoteVisitors + 1, nextCount);
+                        return curr;
+                    });
+                } else if (remoteVisitors > 0 && typeof window.updateVisitorBadges === 'function') {
+                    window.updateVisitorBadges(remoteVisitors);
+                }
+
+                updateSyncBadge('Live Sync Active', true);
+                return true;
+            }
+
+            if (shouldIncrementSession && !hasIncrementedThisSession) {
+                hasIncrementedThisSession = true;
                 if (typeof window.startGlobalVisitorCounter === 'function') {
-                    window.startGlobalVisitorCounter();
+                    await window.startGlobalVisitorCounter();
+                }
+            }
+            updateSyncBadge('Offline / Local Mode', false);
+            return false;
+        }
+
+        window.gadelaCloud = {
+            enabled: true,
+            blobId: getActiveBlobId(),
+            syncOrderReceipt,
+            updateReceiptStatusCloud,
+            lookupReceiptCloud,
+            setSharedVisitorCountCloud,
+            pullLatestFromCloud,
+            updateSyncBadge
+        };
+
+        window.applyCustomCloudBlobId = async function () {
+            const input = document.getElementById('shared-cloud-blob-id');
+            const rawId = (input?.value || '').trim();
+            if (!rawId) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast('Enter a valid Sync ID first.');
                 }
                 return;
             }
             try {
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                const auth = getAuth(app);
-                const db = getFirestore(app);
-
-                const cred = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token)
-                    ? await signInWithCustomToken(auth, __initial_auth_token)
-                    : await signInAnonymously(auth);
-
-                window.gadelaCloud.db = db;
-                window.gadelaCloud.user = cred.user;
-                window.gadelaCloud.enabled = true;
-
-                startCloudSubscriptions();
-                await incrementCloudVisitorCount();
-            } catch (err) {
-                console.warn('Cloud init skipped or failed:', err);
-                if (typeof window.startGlobalVisitorCounter === 'function') {
-                    window.startGlobalVisitorCounter();
-                }
+                localStorage.setItem(BLOB_ID_STORAGE_KEY, rawId);
+            } catch (e) {
+                // Ignore storage errors
             }
+            window.gadelaCloud.blobId = rawId;
+            updateSyncBadge('Linking...', true);
+            const ok = await pullLatestFromCloud(false);
+            if (typeof window.showToast === 'function') {
+                window.showToast(ok ? `Connected to Sync ID ${rawId}!` : `Saved Sync ID ${rawId}.`);
+            }
+        };
+
+        window.forcePullCloudNow = async function () {
+            const ok = await pullLatestFromCloud(false);
+            if (typeof window.showToast === 'function') {
+                window.showToast(ok ? 'Synced latest visitors & receipts from cloud!' : 'Could not reach cloud right now.');
+            }
+        };
+
+        async function initSharedCloudBridge() {
+            updateSyncBadge('Syncing...', true);
+            await pullLatestFromCloud(true);
+
+            setInterval(() => {
+                if (!document.hidden) {
+                    pullLatestFromCloud(false);
+                }
+            }, 15000);
         }
 
         if (document.readyState === 'loading') {
-            window.addEventListener('DOMContentLoaded', initGadelaCloud);
+            window.addEventListener('DOMContentLoaded', initSharedCloudBridge);
         } else {
-            initGadelaCloud();
+            initSharedCloudBridge();
         }
     </script>
 
@@ -1328,6 +1464,7 @@
                 toast.classList.add('translate-y-24', 'opacity-0');
             }, 3500);
         }
+        window.showToast = showToast;
 
         function copyTextSafe(text, successMsg) {
             const helper = document.createElement('textarea');
@@ -1382,30 +1519,49 @@
             }
         }
 
-        // --- Global Shared Visitor Counter (Counts Every Visit Worldwide) ---
-        let lastKnownGlobalVisitors = 0;
+        // --- Shared Visitor Counter ---
+        window.currentDisplayedVisitors = 1;
 
-        function updateVisitorBadges(count) {
-            const numericCount = Number(count || 0);
-            if (!Number.isFinite(numericCount) || numericCount <= 0) return;
-            if (numericCount < lastKnownGlobalVisitors) return;
-
-            lastKnownGlobalVisitors = numericCount;
-            const formatted = numericCount.toLocaleString();
+        function setVisitorCountDisplay(count) {
+            const numeric = Math.max(1, Number(count) || 1);
+            window.currentDisplayedVisitors = numeric;
+            const formatted = numeric.toLocaleString();
             const h = document.getElementById('visitor-count-header');
             const f = document.getElementById('visitor-count-footer');
             if (h) h.textContent = formatted;
             if (f) f.textContent = formatted;
 
             try {
-                localStorage.setItem(LOCAL_VISITORS_KEY, String(numericCount));
+                localStorage.setItem(LOCAL_VISITORS_KEY, String(numeric));
             } catch (e) {
                 // Ignore storage quota issues
             }
         }
+
+        function updateVisitorBadges(count) {
+            const numeric = Number(count);
+            if (!Number.isFinite(numeric) || numeric <= 0) return;
+            setVisitorCountDisplay(Math.max(window.currentDisplayedVisitors || 1, numeric));
+        }
         window.updateVisitorBadges = updateVisitorBadges;
 
-        async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+        async function setVisitorBaseline() {
+            const input = document.getElementById('baseline-visitor-input');
+            const val = parseInt(input?.value || '0', 10);
+            if (!Number.isFinite(val) || val < 1) {
+                showToast('Enter a visitor number of 1 or higher.');
+                return;
+            }
+            window.currentDisplayedVisitors = val;
+            setVisitorCountDisplay(val);
+            if (window.gadelaCloud?.setSharedVisitorCountCloud) {
+                await window.gadelaCloud.setSharedVisitorCountCloud(val);
+            }
+            if (input) input.value = '';
+            showToast(`Shared visitor count set to ${val.toLocaleString()}!`);
+        }
+
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 4000) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
             try {
@@ -1419,82 +1575,20 @@
             }
         }
 
-        async function hitGlobalCounterEndpoints(increment = true) {
-            const ts = Date.now();
-            const endpoints = increment
-                ? [
-                    {
-                        url: `https://api.counterapi.dev/v1/gadelatmh-gadela-store/global-visitors/up?t=${ts}`,
-                        parse: (d) => d && typeof d.count === 'number' ? d.count : null
-                    },
-                    {
-                        url: `https://api.countapi.xyz/hit/gadelatmh.github.io/gadela-store-visitors?t=${ts}`,
-                        parse: (d) => d && typeof d.value === 'number' ? d.value : null
-                    },
-                    {
-                        url: `https://api.counterapi.dev/v1/gadela-money-hunter-store/visits/up?t=${ts}`,
-                        parse: (d) => d && typeof d.count === 'number' ? d.count : null
-                    }
-                ]
-                : [
-                    {
-                        url: `https://api.counterapi.dev/v1/gadelatmh-gadela-store/global-visitors?t=${ts}`,
-                        parse: (d) => d && typeof d.count === 'number' ? d.count : null
-                    },
-                    {
-                        url: `https://api.countapi.xyz/get/gadelatmh.github.io/gadela-store-visitors?t=${ts}`,
-                        parse: (d) => d && typeof d.value === 'number' ? d.value : null
-                    },
-                    {
-                        url: `https://api.counterapi.dev/v1/gadela-money-hunter-store/visits?t=${ts}`,
-                        parse: (d) => d && typeof d.count === 'number' ? d.count : null
-                    }
-                ];
-
-            for (const ep of endpoints) {
-                try {
-                    const res = await fetchWithTimeout(ep.url, {}, 4500);
-                    if (res && res.ok) {
-                        const data = await res.json();
-                        const val = ep.parse(data);
-                        if (typeof val === 'number' && val > 0) {
-                            updateVisitorBadges(val);
-                            return val;
-                        }
-                    }
-                } catch (e) {
-                    // Try next global endpoint
-                }
-            }
-            return null;
-        }
-
-        let globalVisitorPollTimer = null;
-
         async function startGlobalVisitorCounter() {
+            let savedLocal = 0;
             try {
-                const cached = parseInt(localStorage.getItem(LOCAL_VISITORS_KEY) || '0', 10);
-                if (cached > 0) {
-                    updateVisitorBadges(cached);
-                }
+                savedLocal = parseInt(localStorage.getItem(LOCAL_VISITORS_KEY) || '0', 10) || 0;
             } catch (e) {
-                // Ignore storage read error
+                savedLocal = 0;
             }
-
-            await hitGlobalCounterEndpoints(true);
-
-            if (!globalVisitorPollTimer) {
-                globalVisitorPollTimer = setInterval(() => {
-                    if (!document.hidden && !window.gadelaCloud?.enabled) {
-                        hitGlobalCounterEndpoints(false);
-                    }
-                }, 20000);
-            }
+            const nextLocalVisitCount = Math.max(1, savedLocal + 1);
+            setVisitorCountDisplay(nextLocalVisitCount);
         }
         window.startGlobalVisitorCounter = startGlobalVisitorCounter;
 
         function trackStoreVisitor() {
-            if (!window.gadelaCloud?.enabled) {
+            if (!window.gadelaCloud?.pullLatestFromCloud) {
                 startGlobalVisitorCounter();
             }
         }
@@ -1862,8 +1956,8 @@
             }
 
             try {
-                const res = await fetch(`${REMOTE_CATALOG_FILE}?t=${Date.now()}`);
-                if (res.ok) {
+                const res = await fetchWithTimeout(`${REMOTE_CATALOG_FILE}?t=${Date.now()}`, {}, 3500);
+                if (res && res.ok) {
                     const remoteData = await res.json();
                     if (remoteData && remoteData.collections) {
                         storeData = {
@@ -1877,6 +1971,9 @@
                             },
                             showcase: remoteData.showcase || storeData.showcase
                         };
+                    }
+                    if (typeof remoteData.visitorCount === 'number' && remoteData.visitorCount > 0) {
+                        updateVisitorBadges(remoteData.visitorCount);
                     }
                 }
             } catch (e) {
@@ -2236,6 +2333,7 @@
                 return {};
             }
         }
+        window.loadReceiptRecords = loadReceiptRecords;
 
         function saveReceiptRecords(records) {
             try {
@@ -2266,10 +2364,13 @@
             if (!cloudMap || typeof cloudMap !== 'object') return;
             const records = loadReceiptRecords();
             Object.keys(cloudMap).forEach((orderId) => {
-                records[orderId] = {
-                    ...(records[orderId] || {}),
-                    ...cloudMap[orderId]
-                };
+                const existing = records[orderId] || {};
+                const incoming = cloudMap[orderId] || {};
+                const existingTs = Number(existing.updatedAt || 0);
+                const incomingTs = Number(incoming.updatedAt || 0);
+                records[orderId] = incomingTs >= existingTs
+                    ? { ...existing, ...incoming }
+                    : { ...incoming, ...existing };
             });
             saveReceiptRecords(records);
 
@@ -2297,6 +2398,7 @@
             existing.customerPhone = orderPayload.customerPhone;
             existing.deliveryAddress = orderPayload.deliveryAddress;
             existing.items = orderPayload.items;
+            existing.updatedAt = Date.now();
             records[orderPayload.orderId] = existing;
             saveReceiptRecords(records);
             if (window.gadelaCloud?.syncOrderReceipt) {
@@ -2931,7 +3033,7 @@
             saveReceiptRecords(records);
             activeScannedOrder = record;
 
-            if (!options.skipCloudWrite && window.gadelaCloud?.enabled && window.gadelaCloud?.lookupReceiptCloud) {
+            if (!options.skipCloudWrite && window.gadelaCloud?.lookupReceiptCloud) {
                 window.gadelaCloud.lookupReceiptCloud(orderId).then((cloudRec) => {
                     if (cloudRec && activeScannedOrder?.orderId === orderId) {
                         const updatedRecords = loadReceiptRecords();
@@ -3004,6 +3106,7 @@
             if (!rec) return;
             rec.paid = !rec.paid;
             rec.paidAt = rec.paid ? new Date().toLocaleString() : null;
+            rec.updatedAt = Date.now();
             records[activeScannedOrder.orderId] = rec;
             saveReceiptRecords(records);
             if (window.gadelaCloud?.updateReceiptStatusCloud) {
@@ -3029,6 +3132,7 @@
                 hour: '2-digit',
                 minute: '2-digit'
             });
+            rec.updatedAt = Date.now();
             records[rec.orderId] = rec;
             saveReceiptRecords(records);
             if (window.gadelaCloud?.updateReceiptStatusCloud) {
@@ -3076,6 +3180,7 @@
             const rec = records[activeScannedOrder.orderId];
             if (!rec) return;
             rec.useCount = (rec.useCount || 1) + 1;
+            rec.updatedAt = Date.now();
             records[activeScannedOrder.orderId] = rec;
             saveReceiptRecords(records);
             if (window.gadelaCloud?.updateReceiptStatusCloud) {
@@ -3264,7 +3369,12 @@
             activeBtn.classList.remove('bg-zinc-900', 'text-zinc-300', 'border', 'border-zinc-800');
             activeBtn.classList.add('bg-yellow-400', 'text-black');
 
-            if (tabName === 'publish') updateJsonExportBox();
+            if (tabName === 'publish') {
+                updateJsonExportBox();
+                if (window.gadelaCloud?.pullLatestFromCloud) {
+                    window.gadelaCloud.pullLatestFromCloud(false);
+                }
+            }
         }
 
         function readCompressedImage(file) {
@@ -3494,20 +3604,29 @@
             });
         }
 
+        function buildExportPayload() {
+            return {
+                ...storeData,
+                visitorCount: window.currentDisplayedVisitors || 1
+            };
+        }
+
         function updateJsonExportBox() {
             const box = document.getElementById('json-export-box');
             if (box) {
-                box.value = JSON.stringify(storeData, null, 2);
+                box.value = JSON.stringify(buildExportPayload(), null, 2);
             }
         }
 
         function exportCatalogJSON() {
-            updateJsonExportBox();
-            copyTextSafe(JSON.stringify(storeData, null, 2), 'Store JSON copied! Paste into gadela-catalog.json on GitHub.');
+            const payload = JSON.stringify(buildExportPayload(), null, 2);
+            const box = document.getElementById('json-export-box');
+            if (box) box.value = payload;
+            copyTextSafe(payload, 'Store JSON copied! Paste into gadela-catalog.json on GitHub.');
         }
 
         function downloadCatalogJSON() {
-            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(storeData, null, 2));
+            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(buildExportPayload(), null, 2));
             const a = document.createElement('a');
             a.setAttribute('href', dataStr);
             a.setAttribute('download', 'gadela-catalog.json');
@@ -3537,10 +3656,10 @@
                 } catch (e) {
                     savedLang = 'en';
                 }
+                trackStoreVisitor();
                 initializeStoreData();
                 setLanguage(savedLang);
                 updateReceiptModalDmTarget(state.targetWhatsApp);
-                trackStoreVisitor();
             } catch (err) {
                 console.warn('Storefront startup error:', err);
             }
