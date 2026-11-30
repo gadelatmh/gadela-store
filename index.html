@@ -46,7 +46,7 @@
 <body class="bg-brand-black text-zinc-100 font-sans antialiased selection:bg-yellow-500 selection:text-black min-h-screen flex flex-col">
 
     <!-- ===================================================================== -->
-    <!-- SECTION 1: GLOBAL TOAST NOTIFICATION                                  -->
+    <!-- 1. GLOBAL TOAST NOTIFICATION                                          -->
     <!-- ===================================================================== -->
     <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-zinc-900 border border-yellow-500/50 text-white px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3 max-w-sm">
         <i class="fa-solid fa-circle-check text-yellow-400 text-lg"></i>
@@ -54,7 +54,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 2: MODALS (QUICK-VIEW, RECEIPT, SHOWCASE, OWNER STUDIO)       -->
+    <!-- 2. MODALS (QUICK-VIEW, RECEIPT, SHOWCASE, OWNER STUDIO)               -->
     <!-- ===================================================================== -->
 
     <!-- 2A. Clothing Quick-View Modal with Live Garment Color Preview -->
@@ -212,19 +212,22 @@
                     <i class="fa-solid fa-lock"></i>
                 </div>
                 <div>
-                    <h3 class="text-lg font-bold text-white">Owner Access Required</h3>
-                    <p class="text-xs text-zinc-400 mt-1 max-w-md mx-auto">
+                    <h3 id="admin-lock-title" class="text-lg font-bold text-white">Owner Access Required</h3>
+                    <p id="admin-lock-desc" class="text-xs text-zinc-400 mt-1 max-w-md mx-auto">
                         Enter your Owner PIN to manage collections, update branding/showcase, scan receipts, or sync store data.
                     </p>
                 </div>
                 <div class="max-w-xs mx-auto space-y-3">
-                    <input type="password" id="admin-pin-input" placeholder="Enter PIN (Default: 2026)"
+                    <input type="password" id="admin-pin-input" placeholder="Enter your Owner PIN"
                            onkeydown="if(event.key==='Enter') verifyAdminPin()"
                            class="w-full text-center tracking-widest bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
-                    <button type="button" onclick="verifyAdminPin()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-sm py-3 rounded-xl transition-all cursor-pointer">
+                    <input type="password" id="admin-pin-confirm-input" placeholder="Confirm your new Owner PIN"
+                           onkeydown="if(event.key==='Enter') verifyAdminPin()"
+                           class="hidden w-full text-center tracking-widest bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
+                    <button type="button" id="admin-unlock-btn" onclick="verifyAdminPin()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-sm py-3 rounded-xl transition-all cursor-pointer">
                         Unlock Studio
                     </button>
-                    <p id="pin-error-msg" class="text-xs text-red-400 hidden">Incorrect PIN. Try again (Default is 2026).</p>
+                    <p id="pin-error-msg" class="text-xs text-red-400 hidden">Incorrect PIN. Try again.</p>
                 </div>
             </div>
 
@@ -408,7 +411,7 @@
                     </div>
                 </div>
 
-                <!-- Tab 4: Cloud Sync, Visitor Baseline & PIN -->
+                <!-- Tab 4: Cloud Sync & PIN -->
                 <div id="admin-panel-publish" class="hidden space-y-5">
                     <div class="bg-zinc-900/70 border border-emerald-700/50 rounded-xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -420,10 +423,10 @@
                             </span>
                         </div>
                         <p class="text-xs text-zinc-300 leading-relaxed">
-                            This automatically creates and shares a live online record ID so visitors, receipts, and <strong>PAID / UNPAID</strong> updates sync between your phone, laptop, and other browsers.
+                            This shares your private Owner PIN lock, receipts, and <strong>PAID / UNPAID</strong> updates across your phone, laptop, and other browsers.
                         </p>
                         <div class="flex flex-wrap gap-2">
-                            <input type="text" id="shared-cloud-blob-id" placeholder="Shared Sync ID (auto-created)"
+                            <input type="text" id="shared-cloud-blob-id" placeholder="Shared Sync ID"
                                    class="flex-1 min-w-[200px] bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
                             <button type="button" onclick="applyCustomCloudBlobId()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
                                 Link Sync ID
@@ -456,22 +459,9 @@
                     </div>
 
                     <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
-                        <h4 class="text-sm font-bold text-emerald-400 uppercase tracking-wider">Set / Sync Shared Visitor Count</h4>
-                        <p class="text-xs text-zinc-400">
-                            Enter a visitor count here to push that number to the shared online store counter right away.
-                        </p>
-                        <div class="flex gap-2 max-w-sm">
-                            <input type="number" id="baseline-visitor-input" min="1" placeholder="e.g. 36" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white outline-none">
-                            <button type="button" onclick="setVisitorBaseline()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
-                                Set Count
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
                         <h4 class="text-sm font-bold text-white uppercase tracking-wider">Change Owner PIN</h4>
                         <div class="flex gap-2 max-w-sm">
-                            <input type="text" id="new-pin-input" placeholder="New 4-6 digit PIN" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                            <input type="text" id="new-pin-input" placeholder="New 4+ character PIN" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white outline-none">
                             <button type="button" onclick="updateAdminPin()" class="bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer">
                                 Update PIN
                             </button>
@@ -483,11 +473,11 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 3: MAIN STOREFRONT LAYOUT                                     -->
+    <!-- 3. MAIN STOREFRONT LAYOUT                                             -->
     <!-- ===================================================================== -->
     <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow">
 
-        <!-- 3A. Top Brand Header, Language Switcher & Visitor Counter -->
+        <!-- 3A. Top Brand Header & Language Switcher -->
         <header class="grid grid-cols-1 lg:grid-cols-12 gap-4 border border-zinc-800 bg-brand-card rounded-2xl p-4 sm:p-6 mb-6 shadow-xl">
             <div class="lg:col-span-3 flex items-center justify-center">
                 <div id="logo-slot" class="w-full h-28 sm:h-32 border border-red-900/50 rounded-xl flex flex-col items-center justify-center text-center p-2 transition-colors relative overflow-hidden group bg-black">
@@ -516,11 +506,6 @@
                         <button type="button" onclick="setLanguage('fr')" id="lang-btn-fr" class="px-2.5 py-1 rounded-full font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer">
                             FR
                         </button>
-                    </div>
-                    <div class="inline-flex items-center gap-2 bg-zinc-950/90 border border-zinc-800 px-3 py-1.5 rounded-full text-xs text-zinc-400">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span data-i18n="storeVisitorsLabel">Store Visitors:</span>
-                        <strong id="visitor-count-header" class="text-white font-bold tracking-wide">1</strong>
                     </div>
                 </div>
             </div>
@@ -798,16 +783,12 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 4: FOOTER                                                     -->
+    <!-- 4. FOOTER                                                             -->
     <!-- ===================================================================== -->
     <footer class="border-t border-zinc-900 py-5 px-4 text-center text-xs text-zinc-500 mt-6">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <p>&copy; <span id="year"></span> <span data-i18n="footerRights">GADELA — Money Hunter. All Rights Reserved.</span></p>
             <div class="flex items-center gap-4">
-                <span class="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
-                    <i class="fa-solid fa-eye text-yellow-400"></i>
-                    <span><span data-i18n="footerVisitors">Visitors:</span> <strong id="visitor-count-footer" class="text-zinc-200">1</strong></span>
-                </span>
                 <button type="button" onclick="openAdminModal()" aria-label="Studio" class="text-zinc-700 hover:text-zinc-400 transition-colors inline-flex items-center justify-center w-6 h-6 rounded text-xs cursor-pointer">
                     <span aria-hidden="true">⌘</span>
                 </button>
@@ -816,7 +797,7 @@
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 5: REAL-TIME CLOUD SYNC MODULE (JSONBLOB + FIREBASE FALLBACK)  -->
+    <!-- 5. REAL-TIME CLOUD SYNC MODULE (JSONBLOB)                             -->
     <!-- ===================================================================== -->
     <script type="module">
         const JSONBLOB_API_BASE = 'https://jsonblob.com/api/jsonBlob';
@@ -861,12 +842,11 @@
         }
 
         let cloudStateCache = {
-            visitorCount: 0,
             receipts: {},
+            ownerPinHash: '',
             updatedAt: 0
         };
         let writeQueuePromise = Promise.resolve();
-        let hasIncrementedThisSession = false;
 
         async function fetchRemoteBlobData(blobId) {
             const controller = new AbortController();
@@ -913,26 +893,24 @@
             writeQueuePromise = writeQueuePromise.then(async () => {
                 const blobId = getActiveBlobId();
                 const latest = await fetchRemoteBlobData(blobId);
+                const localHash = typeof window.getStoredPinHash === 'function' ? window.getStoredPinHash() : '';
                 const base = {
-                    visitorCount: Math.max(
-                        Number(latest?.visitorCount || 0),
-                        Number(cloudStateCache.visitorCount || 0),
-                        Number(window.currentDisplayedVisitors || 0)
-                    ),
                     receipts: {
                         ...(window.loadReceiptRecords ? window.loadReceiptRecords() : {}),
                         ...(cloudStateCache.receipts || {}),
                         ...(latest?.receipts && typeof latest.receipts === 'object' ? latest.receipts : {})
                     },
+                    ownerPinHash: latest?.ownerPinHash || cloudStateCache.ownerPinHash || localHash || '',
                     updatedAt: Date.now()
                 };
 
                 const next = await mutatorFn(base);
                 cloudStateCache = next;
 
-                if (typeof next.visitorCount === 'number' && next.visitorCount > 0 && typeof window.updateVisitorBadges === 'function') {
-                    window.updateVisitorBadges(next.visitorCount);
+                if (next.ownerPinHash && typeof window.applyCloudOwnerPinHash === 'function') {
+                    window.applyCloudOwnerPinHash(next.ownerPinHash);
                 }
+
                 if (next.receipts && typeof window.applyCloudReceiptsSnapshot === 'function') {
                     window.applyCloudReceiptsSnapshot(next.receipts);
                 }
@@ -986,10 +964,22 @@
             });
         }
 
+        async function syncOwnerPinHashCloud(pinHash) {
+            if (!pinHash) return;
+            await enqueueBlobMutation((curr) => {
+                curr.ownerPinHash = String(pinHash);
+                curr.updatedAt = Date.now();
+                return curr;
+            });
+        }
+
         async function lookupReceiptCloud(orderId) {
             if (!orderId) return null;
             const blobId = getActiveBlobId();
             const remote = await fetchRemoteBlobData(blobId);
+            if (remote?.ownerPinHash && typeof window.applyCloudOwnerPinHash === 'function') {
+                window.applyCloudOwnerPinHash(remote.ownerPinHash);
+            }
             const rec = remote?.receipts?.[orderId] || null;
             if (rec) {
                 cloudStateCache.receipts[orderId] = rec;
@@ -1000,57 +990,32 @@
             return rec;
         }
 
-        async function setSharedVisitorCountCloud(targetCount) {
-            const safeNum = Math.max(1, Number(targetCount) || 1);
-            await enqueueBlobMutation((curr) => {
-                curr.visitorCount = safeNum;
-                curr.updatedAt = Date.now();
-                return curr;
-            });
-        }
-
-        async function pullLatestFromCloud(shouldIncrementSession = false) {
+        async function pullLatestFromCloud() {
             const blobId = getActiveBlobId();
             const remote = await fetchRemoteBlobData(blobId);
 
             if (remote) {
-                const remoteVisitors = Number(remote.visitorCount || 0);
                 const remoteReceipts = remote.receipts && typeof remote.receipts === 'object' ? remote.receipts : {};
+                const remotePinHash = typeof remote.ownerPinHash === 'string' ? remote.ownerPinHash.trim() : '';
 
                 cloudStateCache = {
-                    visitorCount: remoteVisitors,
                     receipts: remoteReceipts,
+                    ownerPinHash: remotePinHash || cloudStateCache.ownerPinHash || '',
                     updatedAt: Number(remote.updatedAt || Date.now())
                 };
 
-                if (Object.keys(remoteReceipts).length > 0 && typeof window.applyCloudReceiptsSnapshot === 'function') {
-                    window.applyCloudReceiptsSnapshot(remoteReceipts);
+                if (remotePinHash && typeof window.applyCloudOwnerPinHash === 'function') {
+                    window.applyCloudOwnerPinHash(remotePinHash);
                 }
 
-                if (shouldIncrementSession && !hasIncrementedThisSession) {
-                    hasIncrementedThisSession = true;
-                    const nextCount = Math.max(1, remoteVisitors + 1, Number(window.currentDisplayedVisitors || 1));
-                    if (typeof window.updateVisitorBadges === 'function') {
-                        window.updateVisitorBadges(nextCount);
-                    }
-                    await enqueueBlobMutation((curr) => {
-                        curr.visitorCount = Math.max(Number(curr.visitorCount || 0), remoteVisitors + 1, nextCount);
-                        return curr;
-                    });
-                } else if (remoteVisitors > 0 && typeof window.updateVisitorBadges === 'function') {
-                    window.updateVisitorBadges(remoteVisitors);
+                if (Object.keys(remoteReceipts).length > 0 && typeof window.applyCloudReceiptsSnapshot === 'function') {
+                    window.applyCloudReceiptsSnapshot(remoteReceipts);
                 }
 
                 updateSyncBadge('Live Sync Active', true);
                 return true;
             }
 
-            if (shouldIncrementSession && !hasIncrementedThisSession) {
-                hasIncrementedThisSession = true;
-                if (typeof window.startGlobalVisitorCounter === 'function') {
-                    await window.startGlobalVisitorCounter();
-                }
-            }
             updateSyncBadge('Offline / Local Mode', false);
             return false;
         }
@@ -1060,8 +1025,8 @@
             blobId: getActiveBlobId(),
             syncOrderReceipt,
             updateReceiptStatusCloud,
+            syncOwnerPinHashCloud,
             lookupReceiptCloud,
-            setSharedVisitorCountCloud,
             pullLatestFromCloud,
             updateSyncBadge
         };
@@ -1082,26 +1047,26 @@
             }
             window.gadelaCloud.blobId = rawId;
             updateSyncBadge('Linking...', true);
-            const ok = await pullLatestFromCloud(false);
+            const ok = await pullLatestFromCloud();
             if (typeof window.showToast === 'function') {
                 window.showToast(ok ? `Connected to Sync ID ${rawId}!` : `Saved Sync ID ${rawId}.`);
             }
         };
 
         window.forcePullCloudNow = async function () {
-            const ok = await pullLatestFromCloud(false);
+            const ok = await pullLatestFromCloud();
             if (typeof window.showToast === 'function') {
-                window.showToast(ok ? 'Synced latest visitors & receipts from cloud!' : 'Could not reach cloud right now.');
+                window.showToast(ok ? 'Synced latest store lock & receipts!' : 'Could not reach cloud right now.');
             }
         };
 
         async function initSharedCloudBridge() {
             updateSyncBadge('Syncing...', true);
-            await pullLatestFromCloud(true);
+            await pullLatestFromCloud();
 
             setInterval(() => {
                 if (!document.hidden) {
-                    pullLatestFromCloud(false);
+                    pullLatestFromCloud();
                 }
             }, 15000);
         }
@@ -1114,7 +1079,7 @@
     </script>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 6: CORE STOREFRONT & OWNER STUDIO LOGIC                       -->
+    <!-- 6. CORE STOREFRONT & OWNER STUDIO LOGIC                               -->
     <!-- ===================================================================== -->
     <script>
         try {
@@ -1126,9 +1091,8 @@
 
         // --- Storage Keys & Constants ---
         const STORAGE_KEY = 'gadela_store_v1';
-        const PIN_STORAGE_KEY = 'gadela_owner_pin_v1';
+        const PIN_STORAGE_KEY = 'gadela_owner_pin_hash_v1';
         const RECEIPT_RECORDS_KEY = 'gadela_receipt_records_v1';
-        const LOCAL_VISITORS_KEY = 'gadela_local_visitors_v1';
         const LANG_STORAGE_KEY = 'gadela_lang_v1';
         const REMOTE_CATALOG_FILE = 'gadela-catalog.json';
 
@@ -1233,7 +1197,6 @@
             en: {
                 brandTagline: 'MONEY HUNTER',
                 brandQuote: '“We hunt money every day. That is why you need <span class="text-white font-bold not-italic">GADELA</span> in your life.”',
-                storeVisitorsLabel: 'Store Visitors:',
                 collectionsHeading: 'Home — Collections',
                 collectionsSubtitle: 'Pick your color & size, then tap any design to view it before adding one or multiple pieces to your bag.',
                 selectedCategoryLabel: 'Selected Category',
@@ -1270,7 +1233,6 @@
                 meaningPara1: '<strong class="text-white">GADELA</strong> means <span class="text-yellow-400 font-semibold">Money Hunter</span> in Ewé, a Togo local language. <strong class="text-white">GA</strong> means <em>Money</em> and <strong class="text-white">ADELA</strong> means <em>Hunter</em>. So the combination of <strong class="text-white">GA</strong> and <strong class="text-white">ADELA</strong> gives you <strong class="text-white">GADELA</strong>.',
                 meaningPara2: 'Wearing GADELA motivates and reminds you every day that you gotta hustle and make shit happen out the hood.',
                 footerRights: 'GADELA — Money Hunter. All Rights Reserved.',
-                footerVisitors: 'Visitors:',
                 pvChooseColor: 'Choose Color:',
                 pvChooseSize: 'Choose Size:',
                 pvAddBtn: 'Add Piece to Order',
@@ -1311,7 +1273,6 @@
             fr: {
                 brandTagline: 'CHASSEUR D’ARGENT',
                 brandQuote: '« Nous chassons l’argent chaque jour. C’est pourquoi vous avez besoin de <span class="text-white font-bold not-italic">GADELA</span> dans votre vie. »',
-                storeVisitorsLabel: 'Visiteurs :',
                 collectionsHeading: 'Accueil — Collections',
                 collectionsSubtitle: 'Choisissez votre couleur et taille, puis appuyez sur un modèle pour le voir avant de l’ajouter au panier.',
                 selectedCategoryLabel: 'Catégorie Sélectionnée',
@@ -1348,7 +1309,6 @@
                 meaningPara1: '<strong class="text-white">GADELA</strong> signifie <span class="text-yellow-400 font-semibold">Chasseur d’Argent</span> en Éwé, une langue locale du Togo. <strong class="text-white">GA</strong> veut dire <em>Argent</em> et <strong class="text-white">ADELA</strong> veut dire <em>Chasseur</em>. L’union de <strong class="text-white">GA</strong> et <strong class="text-white">ADELA</strong> donne <strong class="text-white">GADELA</strong>.',
                 meaningPara2: 'Porter GADELA vous motive et vous rappelle chaque jour qu’il faut charbonner et réussir.',
                 footerRights: 'GADELA — Chasseur d’Argent. Tous droits réservés.',
-                footerVisitors: 'Visiteurs :',
                 pvChooseColor: 'Choisir la Couleur :',
                 pvChooseSize: 'Choisir la Taille :',
                 pvAddBtn: 'Ajouter à la Commande',
@@ -1519,48 +1479,6 @@
             }
         }
 
-        // --- Shared Visitor Counter ---
-        window.currentDisplayedVisitors = 1;
-
-        function setVisitorCountDisplay(count) {
-            const numeric = Math.max(1, Number(count) || 1);
-            window.currentDisplayedVisitors = numeric;
-            const formatted = numeric.toLocaleString();
-            const h = document.getElementById('visitor-count-header');
-            const f = document.getElementById('visitor-count-footer');
-            if (h) h.textContent = formatted;
-            if (f) f.textContent = formatted;
-
-            try {
-                localStorage.setItem(LOCAL_VISITORS_KEY, String(numeric));
-            } catch (e) {
-                // Ignore storage quota issues
-            }
-        }
-
-        function updateVisitorBadges(count) {
-            const numeric = Number(count);
-            if (!Number.isFinite(numeric) || numeric <= 0) return;
-            setVisitorCountDisplay(Math.max(window.currentDisplayedVisitors || 1, numeric));
-        }
-        window.updateVisitorBadges = updateVisitorBadges;
-
-        async function setVisitorBaseline() {
-            const input = document.getElementById('baseline-visitor-input');
-            const val = parseInt(input?.value || '0', 10);
-            if (!Number.isFinite(val) || val < 1) {
-                showToast('Enter a visitor number of 1 or higher.');
-                return;
-            }
-            window.currentDisplayedVisitors = val;
-            setVisitorCountDisplay(val);
-            if (window.gadelaCloud?.setSharedVisitorCountCloud) {
-                await window.gadelaCloud.setSharedVisitorCountCloud(val);
-            }
-            if (input) input.value = '';
-            showToast(`Shared visitor count set to ${val.toLocaleString()}!`);
-        }
-
         async function fetchWithTimeout(url, options = {}, timeoutMs = 4000) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -1572,24 +1490,6 @@
                 });
             } finally {
                 clearTimeout(timer);
-            }
-        }
-
-        async function startGlobalVisitorCounter() {
-            let savedLocal = 0;
-            try {
-                savedLocal = parseInt(localStorage.getItem(LOCAL_VISITORS_KEY) || '0', 10) || 0;
-            } catch (e) {
-                savedLocal = 0;
-            }
-            const nextLocalVisitCount = Math.max(1, savedLocal + 1);
-            setVisitorCountDisplay(nextLocalVisitCount);
-        }
-        window.startGlobalVisitorCounter = startGlobalVisitorCounter;
-
-        function trackStoreVisitor() {
-            if (!window.gadelaCloud?.pullLatestFromCloud) {
-                startGlobalVisitorCounter();
             }
         }
 
@@ -1971,9 +1871,6 @@
                             },
                             showcase: remoteData.showcase || storeData.showcase
                         };
-                    }
-                    if (typeof remoteData.visitorCount === 'number' && remoteData.visitorCount > 0) {
-                        updateVisitorBadges(remoteData.visitorCount);
                     }
                 }
             } catch (e) {
@@ -3327,7 +3224,79 @@
         }
 
         // --- Owner Studio: Auth, Tabs, Catalog, Branding & Sync ---
-        function openAdminModal() {
+        function hashPinValue(pinText) {
+            let hash = 2166136261;
+            const input = `gadela_pin_salt::${String(pinText)}`;
+            for (let i = 0; i < input.length; i++) {
+                hash ^= input.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return `fnv1a_${(hash >>> 0).toString(16)}`;
+        }
+
+        function getStoredPinHash() {
+            try {
+                return (localStorage.getItem(PIN_STORAGE_KEY) || '').trim();
+            } catch (e) {
+                return '';
+            }
+        }
+        window.getStoredPinHash = getStoredPinHash;
+
+        function applyCloudOwnerPinHash(cloudHash) {
+            const clean = String(cloudHash || '').trim();
+            if (!clean) return;
+            try {
+                localStorage.setItem(PIN_STORAGE_KEY, clean);
+            } catch (e) {
+                // Ignore storage errors
+            }
+            const lockScreen = document.getElementById('admin-lock-screen');
+            if (lockScreen && !lockScreen.classList.contains('hidden')) {
+                syncAdminLockScreenState();
+            }
+        }
+        window.applyCloudOwnerPinHash = applyCloudOwnerPinHash;
+
+        function hasConfiguredOwnerPin() {
+            return Boolean(getStoredPinHash());
+        }
+
+        function syncAdminLockScreenState() {
+            const titleEl = document.getElementById('admin-lock-title');
+            const descEl = document.getElementById('admin-lock-desc');
+            const pinInput = document.getElementById('admin-pin-input');
+            const confirmInput = document.getElementById('admin-pin-confirm-input');
+            const btnEl = document.getElementById('admin-unlock-btn');
+            const errEl = document.getElementById('pin-error-msg');
+
+            if (errEl) errEl.classList.add('hidden');
+            if (pinInput) pinInput.value = '';
+            if (confirmInput) confirmInput.value = '';
+
+            if (!hasConfiguredOwnerPin()) {
+                if (titleEl) titleEl.textContent = 'Set Your Private Owner PIN';
+                if (descEl) descEl.textContent = 'Create a secret PIN (at least 4 characters) to lock this Owner Studio across your devices.';
+                if (pinInput) pinInput.placeholder = 'Create new Owner PIN (4+ chars)';
+                if (confirmInput) {
+                    confirmInput.classList.remove('hidden');
+                    confirmInput.placeholder = 'Confirm new Owner PIN';
+                }
+                if (btnEl) btnEl.textContent = 'Set PIN & Unlock Studio';
+            } else {
+                if (titleEl) titleEl.textContent = 'Owner Access Required';
+                if (descEl) descEl.textContent = 'Enter your private Owner PIN to manage collections, update branding/showcase, scan receipts, or sync store data.';
+                if (pinInput) pinInput.placeholder = 'Enter your Owner PIN';
+                if (confirmInput) confirmInput.classList.add('hidden');
+                if (btnEl) btnEl.textContent = 'Unlock Studio';
+            }
+        }
+
+        async function openAdminModal() {
+            if (window.gadelaCloud?.pullLatestFromCloud) {
+                await window.gadelaCloud.pullLatestFromCloud();
+            }
+            syncAdminLockScreenState();
             document.getElementById('admin-modal').classList.remove('hidden');
             document.getElementById('admin-pin-input').focus();
         }
@@ -3337,18 +3306,50 @@
             document.getElementById('admin-modal').classList.add('hidden');
         }
 
-        function verifyAdminPin() {
-            const inputPin = document.getElementById('admin-pin-input').value.trim();
-            const savedPin = localStorage.getItem(PIN_STORAGE_KEY) || '2026';
-            const errorEl = document.getElementById('pin-error-msg');
+        async function verifyAdminPin() {
+            if (window.gadelaCloud?.pullLatestFromCloud) {
+                await window.gadelaCloud.pullLatestFromCloud();
+            }
 
-            if (inputPin === savedPin) {
+            const inputPin = document.getElementById('admin-pin-input').value.trim();
+            const confirmInput = document.getElementById('admin-pin-confirm-input');
+            const errorEl = document.getElementById('pin-error-msg');
+            const savedHash = getStoredPinHash();
+
+            if (!savedHash) {
+                const confirmPin = confirmInput ? confirmInput.value.trim() : '';
+                if (inputPin.length < 4) {
+                    errorEl.textContent = 'Create a PIN of at least 4 characters.';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+                if (inputPin !== confirmPin) {
+                    errorEl.textContent = 'PINs do not match. Please enter the same PIN in both boxes.';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+                const nextHash = hashPinValue(inputPin);
+                localStorage.setItem(PIN_STORAGE_KEY, nextHash);
+                if (window.gadelaCloud?.syncOwnerPinHashCloud) {
+                    await window.gadelaCloud.syncOwnerPinHashCloud(nextHash);
+                }
+                errorEl.classList.add('hidden');
+                document.getElementById('admin-lock-screen').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                renderAdminLists();
+                updateJsonExportBox();
+                showToast('Private Owner PIN saved & synced!');
+                return;
+            }
+
+            if (hashPinValue(inputPin) === savedHash) {
                 errorEl.classList.add('hidden');
                 document.getElementById('admin-lock-screen').classList.add('hidden');
                 document.getElementById('admin-dashboard').classList.remove('hidden');
                 renderAdminLists();
                 updateJsonExportBox();
             } else {
+                errorEl.textContent = 'Incorrect PIN. Try again.';
                 errorEl.classList.remove('hidden');
             }
         }
@@ -3372,7 +3373,7 @@
             if (tabName === 'publish') {
                 updateJsonExportBox();
                 if (window.gadelaCloud?.pullLatestFromCloud) {
-                    window.gadelaCloud.pullLatestFromCloud(false);
+                    window.gadelaCloud.pullLatestFromCloud();
                 }
             }
         }
@@ -3606,8 +3607,7 @@
 
         function buildExportPayload() {
             return {
-                ...storeData,
-                visitorCount: window.currentDisplayedVisitors || 1
+                ...storeData
             };
         }
 
@@ -3636,15 +3636,19 @@
             showToast('Downloaded gadela-catalog.json!');
         }
 
-        function updateAdminPin() {
+        async function updateAdminPin() {
             const newPin = document.getElementById('new-pin-input').value.trim();
             if (newPin.length < 4) {
                 showToast('Please enter at least 4 characters for your PIN.');
                 return;
             }
-            localStorage.setItem(PIN_STORAGE_KEY, newPin);
+            const nextHash = hashPinValue(newPin);
+            localStorage.setItem(PIN_STORAGE_KEY, nextHash);
+            if (window.gadelaCloud?.syncOwnerPinHashCloud) {
+                await window.gadelaCloud.syncOwnerPinHashCloud(nextHash);
+            }
             document.getElementById('new-pin-input').value = '';
-            showToast('Owner PIN updated successfully!');
+            showToast('Owner PIN updated & synced across devices!');
         }
 
         // --- App Startup ---
@@ -3656,7 +3660,6 @@
                 } catch (e) {
                     savedLang = 'en';
                 }
-                trackStoreVisitor();
                 initializeStoreData();
                 setLanguage(savedLang);
                 updateReceiptModalDmTarget(state.targetWhatsApp);
