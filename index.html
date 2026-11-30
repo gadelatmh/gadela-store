@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- SEO Meta Tags so Google indexes GADELA properly after GitHub Pages launch -->
     <title>GADELA | Money Hunter — Official Streetwear</title>
-    <meta name="description" content="GADELA means Money Hunter in Ewé. Official streetwear collection: T-Shirts, Hoodies, Pants, and Shoes. Order directly via WhatsApp.">
-    <meta name="keywords" content="GADELA, Money Hunter, Streetwear, T-Shirt, Hoodie, Pants, Shoe, Fashion">
+    <meta name="description" content="GADELA means Money Hunter in Ewé. Official streetwear collection: T-Shirts, Hoodies, Pants, Shoes, and Caps/Hats. Order directly via WhatsApp.">
+    <meta name="keywords" content="GADELA, Money Hunter, Streetwear, T-Shirt, Hoodie, Pants, Shoe, Cap, Hat, Fashion">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -88,12 +88,12 @@
                         </div>
 
                         <div>
-                            <label class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Choose Color:</label>
+                            <label data-i18n="pvChooseColor" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Choose Color:</label>
                             <div id="pv-colors" class="flex flex-wrap gap-1.5"></div>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Choose Size:</label>
+                            <label data-i18n="pvChooseSize" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Choose Size:</label>
                             <div id="pv-sizes" class="flex flex-wrap gap-1.5"></div>
                         </div>
                     </div>
@@ -101,9 +101,9 @@
                     <div class="pt-2 space-y-2">
                         <button type="button" onclick="confirmAddFromProductView()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs uppercase tracking-wider py-3.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg cursor-pointer">
                             <i class="fa-solid fa-bag-shopping"></i>
-                            <span>Add Piece to Order</span>
+                            <span data-i18n="pvAddBtn">Add Piece to Order</span>
                         </button>
-                        <button type="button" onclick="closeProductViewModal()" class="w-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-semibold text-xs py-2.5 px-4 rounded-xl transition-all cursor-pointer">
+                        <button type="button" onclick="closeProductViewModal()" data-i18n="pvContinueBtn" class="w-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-semibold text-xs py-2.5 px-4 rounded-xl transition-all cursor-pointer">
                             Continue Browsing
                         </button>
                     </div>
@@ -257,6 +257,7 @@
                                     <option value="Hoodie">Hoodie</option>
                                     <option value="Pants">Pants</option>
                                     <option value="Shoe">Shoe</option>
+                                    <option value="Cap/Hat">Cap / Hat</option>
                                 </select>
                             </div>
                             <div>
@@ -448,7 +449,7 @@
     <!-- ===================================================================== -->
     <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow">
 
-        <!-- 3A. Top Brand Header & Visitor Counter -->
+        <!-- 3A. Top Brand Header, Language Switcher & Visitor Counter -->
         <header class="grid grid-cols-1 lg:grid-cols-12 gap-4 border border-zinc-800 bg-brand-card rounded-2xl p-4 sm:p-6 mb-6 shadow-xl">
             <div class="lg:col-span-3 flex items-center justify-center">
                 <div id="logo-slot" class="w-full h-28 sm:h-32 border border-red-900/50 rounded-xl flex flex-col items-center justify-center text-center p-2 transition-colors relative overflow-hidden group bg-black">
@@ -460,19 +461,29 @@
                 <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[0.2em] text-white uppercase">
                     GADELA
                 </h1>
-                <p class="text-xs sm:text-sm font-bold tracking-[0.35em] text-yellow-400 uppercase mt-2">
+                <p data-i18n="brandTagline" class="text-xs sm:text-sm font-bold tracking-[0.35em] text-yellow-400 uppercase mt-2">
                     MONEY HUNTER
                 </p>
             </div>
 
             <div class="lg:col-span-4 flex flex-col items-center lg:items-end justify-center text-center lg:text-right px-2 gap-2.5">
-                <p class="text-sm sm:text-base text-zinc-300 font-medium leading-relaxed italic">
+                <p data-i18n="brandQuote" class="text-sm sm:text-base text-zinc-300 font-medium leading-relaxed italic">
                     “We hunt money every day. That is why you need <span class="text-white font-bold not-italic">GADELA</span> in your life.”
                 </p>
-                <div class="inline-flex items-center gap-2 bg-zinc-950/90 border border-zinc-800 px-3 py-1.5 rounded-full text-xs text-zinc-400">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Store Visitors:</span>
-                    <strong id="visitor-count-header" class="text-white font-bold tracking-wide">0</strong>
+                <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2">
+                    <div class="inline-flex items-center gap-1 bg-zinc-950/90 border border-zinc-800 p-1 rounded-full text-[11px]" role="group" aria-label="Language Switcher">
+                        <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 rounded-full font-bold transition-colors bg-yellow-400 text-black cursor-pointer">
+                            EN
+                        </button>
+                        <button type="button" onclick="setLanguage('fr')" id="lang-btn-fr" class="px-2.5 py-1 rounded-full font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer">
+                            FR
+                        </button>
+                    </div>
+                    <div class="inline-flex items-center gap-2 bg-zinc-950/90 border border-zinc-800 px-3 py-1.5 rounded-full text-xs text-zinc-400">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span data-i18n="storeVisitorsLabel">Store Visitors:</span>
+                        <strong id="visitor-count-header" class="text-white font-bold tracking-wide">0</strong>
+                    </div>
                 </div>
             </div>
         </header>
@@ -489,9 +500,9 @@
                         <div>
                             <h2 class="text-xl sm:text-2xl font-bold tracking-wide text-white uppercase flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
-                                Home — Collections
+                                <span data-i18n="collectionsHeading">Home — Collections</span>
                             </h2>
-                            <p class="text-xs text-zinc-400 mt-1">
+                            <p data-i18n="collectionsSubtitle" class="text-xs text-zinc-400 mt-1">
                                 Pick your color & size, then tap any design to view it before adding one or multiple pieces to your bag.
                             </p>
                         </div>
@@ -500,19 +511,22 @@
                         </span>
                     </div>
 
-                    <!-- Category Tabs -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6" role="tablist">
-                        <button type="button" onclick="selectCategory('T-Shirt')" id="tab-T-Shirt" class="category-tab active-tab py-3 px-4 rounded-xl font-bold text-sm uppercase tracking-wider border transition-all bg-white text-black border-white shadow-md cursor-pointer">
+                    <!-- Category Tabs (T-Shirt, Hoodie, Pants, Shoe, Cap / Hat) -->
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6" role="tablist">
+                        <button type="button" onclick="selectCategory('T-Shirt')" id="tab-T-Shirt" class="category-tab active-tab py-3 px-3 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider border transition-all bg-white text-black border-white shadow-md cursor-pointer">
                             T-Shirt
                         </button>
-                        <button type="button" onclick="selectCategory('Hoodie')" id="tab-Hoodie" class="category-tab py-3 px-4 rounded-xl font-bold text-sm uppercase tracking-wider border transition-all bg-zinc-900/80 text-zinc-300 border-zinc-800 hover:border-zinc-600 cursor-pointer">
+                        <button type="button" onclick="selectCategory('Hoodie')" id="tab-Hoodie" class="category-tab py-3 px-3 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider border transition-all bg-zinc-900/80 text-zinc-300 border-zinc-800 hover:border-zinc-600 cursor-pointer">
                             Hoodie
                         </button>
-                        <button type="button" onclick="selectCategory('Pants')" id="tab-Pants" class="category-tab py-3 px-4 rounded-xl font-bold text-sm uppercase tracking-wider border transition-all bg-zinc-900/80 text-zinc-300 border-zinc-800 hover:border-zinc-600 cursor-pointer">
+                        <button type="button" onclick="selectCategory('Pants')" id="tab-Pants" class="category-tab py-3 px-3 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider border transition-all bg-zinc-900/80 text-zinc-300 border-zinc-800 hover:border-zinc-600 cursor-pointer">
                             Pants
                         </button>
-                        <button type="button" onclick="selectCategory('Shoe')" id="tab-Shoe" class="category-tab py-3 px-4 rounded-xl font-bold text-sm uppercase tracking-wider border transition-all bg-zinc-900/80 text-zinc-300 border-zinc-800 hover:border-zinc-600 cursor-pointer">
+                        <button type="button" onclick="selectCategory('Shoe')" id="tab-Shoe" class="category-tab py-3 px-3 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider border transition-all bg-zinc-900/80 text-zinc-300 border-zinc-800 hover:border-zinc-600 cursor-pointer">
                             Shoe
+                        </button>
+                        <button type="button" onclick="selectCategory('Cap/Hat')" id="tab-Cap/Hat" class="category-tab col-span-2 sm:col-span-1 py-3 px-3 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider border transition-all bg-zinc-900/80 text-zinc-300 border-zinc-800 hover:border-zinc-600 cursor-pointer">
+                            Cap / Hat
                         </button>
                     </div>
 
@@ -520,12 +534,12 @@
                     <div class="bg-zinc-950/70 border border-zinc-800/90 rounded-xl p-4 sm:p-5 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800/80">
                             <div>
-                                <span class="text-xs uppercase tracking-widest text-yellow-400 font-semibold">Selected Category</span>
+                                <span data-i18n="selectedCategoryLabel" class="text-xs uppercase tracking-widest text-yellow-400 font-semibold">Selected Category</span>
                                 <h3 id="active-category-title" class="text-2xl font-display font-bold text-white mt-0.5">T-Shirt</h3>
                             </div>
 
                             <div>
-                                <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-2">Available Colors:</label>
+                                <label data-i18n="availableColorsLabel" class="block text-xs text-zinc-400 uppercase tracking-wider mb-2">Available Colors:</label>
                                 <div id="color-options-container" class="flex flex-wrap gap-2"></div>
                             </div>
                         </div>
@@ -539,19 +553,19 @@
                         </div>
 
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-900/80 border border-zinc-800 rounded-xl p-3">
-                            <div class="text-xs text-zinc-300">
-                                <span class="font-semibold text-white">Multi-Select Mode:</span> Add multiple items across T-Shirts, Hoodies, Pants, or Shoes.
+                            <div data-i18n="multiSelectBanner" class="text-xs text-zinc-300">
+                                <span class="font-semibold text-white">Multi-Select Mode:</span> Add multiple items across T-Shirts, Hoodies, Pants, Shoes, or Caps/Hats.
                             </div>
                             <button type="button" onclick="addCurrentConfigurationToBag()" class="shrink-0 bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-plus"></i>
-                                <span>Add Current Piece</span>
+                                <span data-i18n="addCurrentPieceBtn">Add Current Piece</span>
                             </button>
                         </div>
 
                         <div class="pt-1">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                 <span class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">
-                                    Available <span id="slot-category-name" class="text-white">T-Shirt</span> Designs
+                                    <span data-i18n="availablePrefix">Available</span> <span id="slot-category-name" class="text-white">T-Shirt</span> <span data-i18n="designsSuffix">Designs</span>
                                 </span>
                                 <span id="design-slot-helper" class="text-[11px] text-zinc-500">Tap any design to view details before adding</span>
                             </div>
@@ -562,15 +576,15 @@
                             <div class="flex items-center justify-between mb-2.5">
                                 <h4 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
                                     <i class="fa-solid fa-layer-group text-yellow-400"></i>
-                                    <span>Selected Items (<span id="bag-count-badge">0</span>)</span>
+                                    <span><span data-i18n="selectedItemsHeading">Selected Items</span> (<span id="bag-count-badge">0</span>)</span>
                                 </h4>
-                                <button type="button" onclick="clearSelectedBag()" class="text-[11px] text-zinc-400 hover:text-red-400 underline cursor-pointer">
+                                <button type="button" onclick="clearSelectedBag()" data-i18n="clearAllBtn" class="text-[11px] text-zinc-400 hover:text-red-400 underline cursor-pointer">
                                     Clear All
                                 </button>
                             </div>
                             <div id="selected-items-list" class="space-y-2"></div>
                             <div id="bag-total-bar" class="hidden mt-3 bg-zinc-900/90 border border-yellow-400/40 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
-                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-300">Estimated Total</span>
+                                <span data-i18n="estimatedTotalLabel" class="text-xs font-bold uppercase tracking-wider text-zinc-300">Estimated Total</span>
                                 <span id="bag-total-amount" class="text-sm font-extrabold text-yellow-400">₦0</span>
                             </div>
                         </div>
@@ -583,9 +597,9 @@
                         <div>
                             <h2 class="text-sm uppercase tracking-widest text-zinc-400 font-bold flex items-center gap-2">
                                 <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i>
-                                Contact — Direct WhatsApp DM
+                                <span data-i18n="contactHeading">Contact — Direct WhatsApp DM</span>
                             </h2>
-                            <p class="text-xs text-zinc-500 mt-1">Tap either number to open that number's WhatsApp DM directly.</p>
+                            <p data-i18n="contactSubtitle" class="text-xs text-zinc-500 mt-1">Tap either number to open that number's WhatsApp DM directly.</p>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-3">
@@ -618,10 +632,10 @@
                 <section class="border border-zinc-800 bg-brand-card rounded-2xl p-5 sm:p-6 shadow-lg flex-grow flex flex-col">
                     <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-4">
                         <div>
-                            <h2 class="font-display text-lg sm:text-xl font-bold tracking-wider text-white uppercase">
+                            <h2 data-i18n="showcaseHeading" class="font-display text-lg sm:text-xl font-bold tracking-wider text-white uppercase">
                                 GADELA SHOWCASE
                             </h2>
-                            <p class="text-xs text-zinc-400 mt-0.5">Tap any photo or video to view & review in full screen.</p>
+                            <p data-i18n="showcaseSubtitle" class="text-xs text-zinc-400 mt-0.5">Tap any photo or video to view & review in full screen.</p>
                         </div>
                         <span id="showcase-status-badge" class="text-[11px] uppercase tracking-wider text-zinc-500 border border-zinc-800 px-2.5 py-1 rounded-lg">
                             Empty
@@ -640,29 +654,29 @@
                     <div class="border-b border-zinc-800 pb-3 mb-5">
                         <h2 class="text-xl font-bold tracking-wide text-white uppercase flex items-center gap-2">
                             <i class="fa-solid fa-receipt text-red-500"></i>
-                            Payment Mode
+                            <span data-i18n="paymentModeHeading">Payment Mode</span>
                         </h2>
-                        <p class="text-xs text-zinc-400 mt-1">Fill in your delivery details below to generate your black & red GADELA Order Receipt image for WhatsApp DM.</p>
+                        <p data-i18n="paymentModeSubtitle" class="text-xs text-zinc-400 mt-1">Fill in your delivery details below to generate your black & red GADELA Order Receipt image for WhatsApp DM.</p>
                     </div>
 
                     <form id="order-form" onsubmit="submitOrderReceipt(event)" class="space-y-4">
                         <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-1.5">
                             <div class="flex items-center justify-between">
-                                <span class="text-[11px] uppercase tracking-wider text-zinc-500">Selected Items</span>
+                                <span data-i18n="selectedItemsLabel" class="text-[11px] uppercase tracking-wider text-zinc-500">Selected Items</span>
                                 <span id="form-total-qty-badge" class="text-[11px] font-bold text-zinc-400">0 Pieces</span>
                             </div>
                             <div id="form-item-display" class="text-xs font-medium text-zinc-500 leading-relaxed">
                                 No items selected yet. Choose your clothing from the collection first.
                             </div>
                             <div id="form-total-row" class="hidden pt-2 mt-1.5 border-t border-zinc-800/90 flex items-center justify-between">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Total Amount</span>
+                                <span data-i18n="totalAmountLabel" class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Total Amount</span>
                                 <span id="form-total-amount" class="text-sm font-extrabold text-yellow-400">₦0</span>
                             </div>
                         </div>
 
                         <div>
                             <label for="customer-name" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                                Customer Name <span class="text-red-500">*</span>
+                                <span data-i18n="customerNameLabel">Customer Name</span> <span class="text-red-500">*</span>
                             </label>
                             <input type="text" id="customer-name" required placeholder="Enter your full name"
                                    class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition-colors">
@@ -670,7 +684,7 @@
 
                         <div>
                             <label for="delivery-address" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                                Address for Delivery <span class="text-red-500">*</span>
+                                <span data-i18n="deliveryAddressLabel">Address for Delivery</span> <span class="text-red-500">*</span>
                             </label>
                             <textarea id="delivery-address" rows="2" required placeholder="Enter street, city, and state"
                                       class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition-colors resize-none"></textarea>
@@ -678,7 +692,7 @@
 
                         <div>
                             <label for="customer-phone" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                                Phone Number <span class="text-red-500">*</span>
+                                <span data-i18n="phoneNumberLabel">Phone Number</span> <span class="text-red-500">*</span>
                             </label>
                             <input type="tel" id="customer-phone" required placeholder="e.g. 08012345678"
                                    class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition-colors">
@@ -686,7 +700,7 @@
 
                         <div class="bg-red-950/30 border border-red-600/40 rounded-xl p-3.5 flex items-start gap-3">
                             <i class="fa-solid fa-truck-fast text-red-400 mt-0.5"></i>
-                            <p class="text-xs sm:text-sm text-red-200 font-medium">
+                            <p data-i18n="deliveryFeeNote" class="text-xs sm:text-sm text-red-200 font-medium">
                                 Delivery fees depend on the location.
                             </p>
                         </div>
@@ -696,13 +710,13 @@
                                     onclick="handleOrderReceiptAction('2347080713892')"
                                     class="w-full bg-red-600 hover:bg-red-500 text-white font-bold text-sm py-3.5 px-5 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-red-950/50 cursor-pointer text-center">
                                 <i class="fa-solid fa-receipt text-base"></i>
-                                <span>Send Order Receipt Image (07080713892)</span>
+                                <span data-i18n="sendReceiptPrimaryBtn">Send Order Receipt Image (07080713892)</span>
                             </button>
                             <button type="button"
                                     onclick="handleOrderReceiptAction('2349167187337')"
                                     class="w-full bg-zinc-950 hover:bg-zinc-900 border border-red-700/60 text-zinc-200 font-semibold text-xs py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer text-center">
                                 <i class="fa-brands fa-whatsapp text-red-400 text-base"></i>
-                                <span>Or Send Receipt via Backup Line (09167187337)</span>
+                                <span data-i18n="sendReceiptBackupBtn">Or Send Receipt via Backup Line (09167187337)</span>
                             </button>
                         </div>
 
@@ -710,15 +724,15 @@
                             <div class="flex items-center justify-between gap-2 border-b border-red-900/50 pb-2">
                                 <div class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-red-500"></span>
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-red-400">
+                                    <span data-i18n="officialReceiptReadyTitle" class="text-[11px] font-bold uppercase tracking-wider text-red-400">
                                         Official Image Receipt Ready
                                     </span>
                                 </div>
-                                <button type="button" onclick="handleOrderReceiptAction(state.targetWhatsApp)" class="text-[11px] font-bold text-white bg-red-600/80 hover:bg-red-600 px-2.5 py-1 rounded-md cursor-pointer">
+                                <button type="button" data-i18n="previewShareBtn" onclick="handleOrderReceiptAction(state.targetWhatsApp)" class="text-[11px] font-bold text-white bg-red-600/80 hover:bg-red-600 px-2.5 py-1 rounded-md cursor-pointer">
                                     Preview / Share Image
                                 </button>
                             </div>
-                            <p class="text-[11px] text-zinc-400 leading-relaxed">
+                            <p data-i18n="officialReceiptReadyDesc" class="text-[11px] text-zinc-400 leading-relaxed">
                                 Orders are generated as a <strong class="text-red-400">Black & Red GADELA Receipt Image</strong> with the official red-and-black GADELA logo and scannable white QR code—no plain text messages.
                             </p>
                         </div>
@@ -728,15 +742,15 @@
                 <!-- Brand Meaning Section -->
                 <section class="border border-zinc-800 bg-gradient-to-br from-zinc-900 to-zinc-950 rounded-2xl p-6 shadow-lg flex-grow flex flex-col justify-center">
                     <div class="mb-3">
-                        <span class="text-[11px] font-bold uppercase tracking-[0.25em] text-yellow-400">The Meaning</span>
-                        <h2 class="font-display text-2xl font-bold text-white mt-1">Why GADELA?</h2>
+                        <span data-i18n="theMeaningBadge" class="text-[11px] font-bold uppercase tracking-[0.25em] text-yellow-400">The Meaning</span>
+                        <h2 data-i18n="whyGadelaHeading" class="font-display text-2xl font-bold text-white mt-1">Why GADELA?</h2>
                     </div>
 
                     <div class="space-y-4 text-sm sm:text-base text-zinc-300 leading-relaxed">
-                        <p>
+                        <p data-i18n="meaningPara1">
                             <strong class="text-white">GADELA</strong> means <span class="text-yellow-400 font-semibold">Money Hunter</span> in Ewé, a Togo local language. <strong class="text-white">GA</strong> means <em>Money</em> and <strong class="text-white">ADELA</strong> means <em>Hunter</em>. So the combination of <strong class="text-white">GA</strong> and <strong class="text-white">ADELA</strong> gives you <strong class="text-white">GADELA</strong>.
                         </p>
-                        <p class="border-l-2 border-yellow-400 pl-4 text-zinc-200 font-medium">
+                        <p data-i18n="meaningPara2" class="border-l-2 border-yellow-400 pl-4 text-zinc-200 font-medium">
                             Wearing GADELA motivates and reminds you every day that you gotta hustle and make shit happen out the hood.
                         </p>
                     </div>
@@ -750,11 +764,11 @@
     <!-- ===================================================================== -->
     <footer class="border-t border-zinc-900 py-5 px-4 text-center text-xs text-zinc-500 mt-6">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-            <p>&copy; <span id="year"></span> GADELA — Money Hunter. All Rights Reserved.</p>
+            <p>&copy; <span id="year"></span> <span data-i18n="footerRights">GADELA — Money Hunter. All Rights Reserved.</span></p>
             <div class="flex items-center gap-4">
                 <span class="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
                     <i class="fa-solid fa-eye text-yellow-400"></i>
-                    <span>Visitors: <strong id="visitor-count-footer" class="text-zinc-200">0</strong></span>
+                    <span><span data-i18n="footerVisitors">Visitors:</span> <strong id="visitor-count-footer" class="text-zinc-200">0</strong></span>
                 </span>
                 <button type="button" onclick="openAdminModal()" aria-label="Studio" class="text-zinc-700 hover:text-zinc-400 transition-colors inline-flex items-center justify-center w-6 h-6 rounded text-xs cursor-pointer">
                     <span aria-hidden="true">⌘</span>
@@ -956,9 +970,11 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initGadelaCloud);
+        } else {
             initGadelaCloud();
-        });
+        }
     </script>
 
     <!-- ===================================================================== -->
@@ -977,6 +993,7 @@
         const PIN_STORAGE_KEY = 'gadela_owner_pin_v1';
         const RECEIPT_RECORDS_KEY = 'gadela_receipt_records_v1';
         const LOCAL_VISITORS_KEY = 'gadela_local_visitors_v1';
+        const LANG_STORAGE_KEY = 'gadela_lang_v1';
         const REMOTE_CATALOG_FILE = 'gadela-catalog.json';
 
         // Default Red & Black GADELA Artwork Emblem
@@ -1006,7 +1023,8 @@
                 'T-Shirt': [],
                 'Hoodie': [],
                 'Pants': [],
-                'Shoe': []
+                'Shoe': [],
+                'Cap/Hat': []
             },
             showcase: []
         };
@@ -1047,12 +1065,23 @@
                 ],
                 sizes: ['39', '40', '41', '42', '43', '44', '45'],
                 sizeLabel: 'Select Size (Shoe EU):'
+            },
+            'Cap/Hat': {
+                colors: [
+                    { name: 'Black', hex: '#09090b', border: '#3f3f46' },
+                    { name: 'White', hex: '#ffffff', border: '#d4d4d8' },
+                    { name: 'Pink', hex: '#f472b6', border: '#ec4899' },
+                    { name: 'Red', hex: '#ef4444', border: '#dc2626' }
+                ],
+                sizes: ['One Size (Adjustable)', 'S/M', 'L/XL'],
+                sizeLabel: 'Select Fit / Size (Cap / Hat):'
             }
         };
 
         let storeData = JSON.parse(JSON.stringify(defaultStoreData));
 
         let state = {
+            lang: 'en',
             category: 'T-Shirt',
             color: 'Black',
             size: 'L',
@@ -1063,39 +1092,230 @@
             selectedItems: []
         };
 
-        // --- Dynamic Garment Color Preview Visuals ---
-        function getSelectedColorMeta(category, colorName) {
-            const list = catalogConfig[category]?.colors || [];
-            return list.find(c => c.name === colorName) || { name: colorName || 'Black', hex: '#09090b', border: '#3f3f46' };
+        // --- Bilingual Dictionary (English & Français) ---
+        const translations = {
+            en: {
+                brandTagline: 'MONEY HUNTER',
+                brandQuote: '“We hunt money every day. That is why you need <span class="text-white font-bold not-italic">GADELA</span> in your life.”',
+                storeVisitorsLabel: 'Store Visitors:',
+                collectionsHeading: 'Home — Collections',
+                collectionsSubtitle: 'Pick your color & size, then tap any design to view it before adding one or multiple pieces to your bag.',
+                selectedCategoryLabel: 'Selected Category',
+                availableColorsLabel: 'Available Colors:',
+                multiSelectBanner: '<span class="font-semibold text-white">Multi-Select Mode:</span> Add multiple items across T-Shirts, Hoodies, Pants, Shoes, or Caps/Hats.',
+                addCurrentPieceBtn: 'Add Current Piece',
+                availablePrefix: 'Available',
+                designsSuffix: 'Designs',
+                selectedItemsHeading: 'Selected Items',
+                clearAllBtn: 'Clear All',
+                estimatedTotalLabel: 'Estimated Total',
+                contactHeading: 'Contact — Direct WhatsApp DM',
+                contactSubtitle: "Tap either number to open that number's WhatsApp DM directly.",
+                showcaseHeading: 'GADELA SHOWCASE',
+                showcaseSubtitle: 'Tap any photo or video to view & review in full screen.',
+                paymentModeHeading: 'Payment Mode',
+                paymentModeSubtitle: 'Fill in your delivery details below to generate your black & red GADELA Order Receipt image for WhatsApp DM.',
+                selectedItemsLabel: 'Selected Items',
+                totalAmountLabel: 'Total Amount',
+                customerNameLabel: 'Customer Name',
+                customerNamePlaceholder: 'Enter your full name',
+                deliveryAddressLabel: 'Address for Delivery',
+                deliveryAddressPlaceholder: 'Enter street, city, and state',
+                phoneNumberLabel: 'Phone Number',
+                phoneNumberPlaceholder: 'e.g. 08012345678',
+                deliveryFeeNote: 'Delivery fees depend on the location.',
+                sendReceiptPrimaryBtn: 'Send Order Receipt Image (07080713892)',
+                sendReceiptBackupBtn: 'Or Send Receipt via Backup Line (09167187337)',
+                officialReceiptReadyTitle: 'Official Image Receipt Ready',
+                previewShareBtn: 'Preview / Share Image',
+                officialReceiptReadyDesc: 'Orders are generated as a <strong class="text-red-400">Black & Red GADELA Receipt Image</strong> with the official red-and-black GADELA logo and scannable white QR code—no plain text messages.',
+                theMeaningBadge: 'The Meaning',
+                whyGadelaHeading: 'Why GADELA?',
+                meaningPara1: '<strong class="text-white">GADELA</strong> means <span class="text-yellow-400 font-semibold">Money Hunter</span> in Ewé, a Togo local language. <strong class="text-white">GA</strong> means <em>Money</em> and <strong class="text-white">ADELA</strong> means <em>Hunter</em>. So the combination of <strong class="text-white">GA</strong> and <strong class="text-white">ADELA</strong> gives you <strong class="text-white">GADELA</strong>.',
+                meaningPara2: 'Wearing GADELA motivates and reminds you every day that you gotta hustle and make shit happen out the hood.',
+                footerRights: 'GADELA — Money Hunter. All Rights Reserved.',
+                footerVisitors: 'Visitors:',
+                pvChooseColor: 'Choose Color:',
+                pvChooseSize: 'Choose Size:',
+                pvAddBtn: 'Add Piece to Order',
+                pvContinueBtn: 'Continue Browsing',
+                noItemsEmptyBag: 'No items selected yet. Tap designs above or click <strong>Add Current Piece</strong> to select multiple items.',
+                noItemsForm: 'No items selected yet. Choose your clothing from the collection first.',
+                piecesSingular: 'Piece',
+                piecesPlural: 'Pieces',
+                sizeWord: 'Size',
+                colorWord: 'Color',
+                tapToView: 'Tap to view',
+                tapToPlayVideo: 'Tap to play video',
+                tapToReview: 'Tap to review',
+                designsPending: 'Designs: Pending Upload',
+                emptySlotsHelper: 'Empty Slots — Ready for Images',
+                emptyLabel: 'Empty',
+                categoryNames: {
+                    'T-Shirt': 'T-Shirt',
+                    'Hoodie': 'Hoodie',
+                    'Pants': 'Pants',
+                    'Shoe': 'Shoe',
+                    'Cap/Hat': 'Cap / Hat'
+                },
+                sizeLabels: {
+                    'T-Shirt': 'Select Size (T-Shirt):',
+                    'Hoodie': 'Select Size (Hoodie):',
+                    'Pants': 'Select Size (Pants):',
+                    'Shoe': 'Select Size (Shoe EU):',
+                    'Cap/Hat': 'Select Fit / Size (Cap / Hat):'
+                },
+                colorNames: {
+                    'Black': 'Black',
+                    'White': 'White',
+                    'Pink': 'Pink',
+                    'Red': 'Red'
+                }
+            },
+            fr: {
+                brandTagline: 'CHASSEUR D’ARGENT',
+                brandQuote: '« Nous chassons l’argent chaque jour. C’est pourquoi vous avez besoin de <span class="text-white font-bold not-italic">GADELA</span> dans votre vie. »',
+                storeVisitorsLabel: 'Visiteurs :',
+                collectionsHeading: 'Accueil — Collections',
+                collectionsSubtitle: 'Choisissez votre couleur et taille, puis appuyez sur un modèle pour le voir avant de l’ajouter au panier.',
+                selectedCategoryLabel: 'Catégorie Sélectionnée',
+                availableColorsLabel: 'Couleurs Disponibles :',
+                multiSelectBanner: '<span class="font-semibold text-white">Mode Multi-Sélection :</span> Ajoutez plusieurs articles (T-Shirts, Sweats, Pantalons, Chaussures ou Casquettes/Chapeaux).',
+                addCurrentPieceBtn: 'Ajouter cet Article',
+                availablePrefix: 'Modèles',
+                designsSuffix: 'Disponibles',
+                selectedItemsHeading: 'Articles Sélectionnés',
+                clearAllBtn: 'Tout Effacer',
+                estimatedTotalLabel: 'Total Estimé',
+                contactHeading: 'Contact — WhatsApp Direct',
+                contactSubtitle: 'Appuyez sur un numéro pour ouvrir directement la discussion WhatsApp.',
+                showcaseHeading: 'VITRINE GADELA',
+                showcaseSubtitle: 'Appuyez sur une photo ou vidéo pour la voir en plein écran.',
+                paymentModeHeading: 'Mode de Paiement',
+                paymentModeSubtitle: 'Remplissez vos informations de livraison ci-dessous pour générer votre reçu image GADELA noir & rouge pour WhatsApp.',
+                selectedItemsLabel: 'Articles Sélectionnés',
+                totalAmountLabel: 'Montant Total',
+                customerNameLabel: 'Nom du Client',
+                customerNamePlaceholder: 'Entrez votre nom complet',
+                deliveryAddressLabel: 'Adresse de Livraison',
+                deliveryAddressPlaceholder: 'Entrez rue, ville et pays/région',
+                phoneNumberLabel: 'Numéro de Téléphone',
+                phoneNumberPlaceholder: 'ex. 08012345678',
+                deliveryFeeNote: 'Les frais de livraison dépendent de la destination.',
+                sendReceiptPrimaryBtn: 'Envoyer le Reçu Image (07080713892)',
+                sendReceiptBackupBtn: 'Ou Envoyer via Ligne Secondaire (09167187337)',
+                officialReceiptReadyTitle: 'Reçu Image Officiel Prêt',
+                previewShareBtn: 'Aperçu / Partager',
+                officialReceiptReadyDesc: 'Les commandes sont générées sous forme de <strong class="text-red-400">Reçu Image GADELA Noir & Rouge</strong> avec le logo officiel et un QR code scannable.',
+                theMeaningBadge: 'La Signification',
+                whyGadelaHeading: 'Pourquoi GADELA ?',
+                meaningPara1: '<strong class="text-white">GADELA</strong> signifie <span class="text-yellow-400 font-semibold">Chasseur d’Argent</span> en Éwé, une langue locale du Togo. <strong class="text-white">GA</strong> veut dire <em>Argent</em> et <strong class="text-white">ADELA</strong> veut dire <em>Chasseur</em>. L’union de <strong class="text-white">GA</strong> et <strong class="text-white">ADELA</strong> donne <strong class="text-white">GADELA</strong>.',
+                meaningPara2: 'Porter GADELA vous motive et vous rappelle chaque jour qu’il faut charbonner et réussir.',
+                footerRights: 'GADELA — Chasseur d’Argent. Tous droits réservés.',
+                footerVisitors: 'Visiteurs :',
+                pvChooseColor: 'Choisir la Couleur :',
+                pvChooseSize: 'Choisir la Taille :',
+                pvAddBtn: 'Ajouter à la Commande',
+                pvContinueBtn: 'Continuer la Visite',
+                noItemsEmptyBag: 'Aucun article sélectionné. Appuyez sur un modèle ci-dessus ou cliquez sur <strong>Ajouter cet Article</strong>.',
+                noItemsForm: 'Aucun article sélectionné. Choisissez d’abord vos articles dans la collection.',
+                piecesSingular: 'Article',
+                piecesPlural: 'Articles',
+                sizeWord: 'Taille',
+                colorWord: 'Couleur',
+                tapToView: 'Voir le modèle',
+                tapToPlayVideo: 'Lire la vidéo',
+                tapToReview: 'Agrandir',
+                designsPending: 'Modèles : En attente',
+                emptySlotsHelper: 'Emplacements vides — Prêts pour images',
+                emptyLabel: 'Vide',
+                categoryNames: {
+                    'T-Shirt': 'T-Shirt',
+                    'Hoodie': 'Sweat à Capuche',
+                    'Pants': 'Pantalon',
+                    'Shoe': 'Chaussure',
+                    'Cap/Hat': 'Casquette / Chapeau'
+                },
+                sizeLabels: {
+                    'T-Shirt': 'Choisir la Taille (T-Shirt) :',
+                    'Hoodie': 'Choisir la Taille (Sweat) :',
+                    'Pants': 'Choisir la Taille (Pantalon) :',
+                    'Shoe': 'Choisir la Pointure (Chaussure EU) :',
+                    'Cap/Hat': 'Choisir la Taille (Casquette / Chapeau) :'
+                },
+                colorNames: {
+                    'Black': 'Noir',
+                    'White': 'Blanc',
+                    'Pink': 'Rose',
+                    'Red': 'Rouge'
+                }
+            }
+        };
+
+        function t(key) {
+            const lang = state.lang || 'en';
+            return (translations[lang] && translations[lang][key] !== undefined)
+                ? translations[lang][key]
+                : (translations.en[key] || key);
         }
 
-        function getColorPreviewVisuals(colorName) {
-            switch (colorName) {
-                case 'White':
-                    return {
-                        backdropBg: '#f4f4f5',
-                        tintCss: 'background: rgba(255, 255, 255, 0.22); mix-blend-mode: screen;',
-                        imgFilter: 'brightness(1.16) contrast(1.04)'
-                    };
-                case 'Pink':
-                    return {
-                        backdropBg: '#500724',
-                        tintCss: 'background: linear-gradient(135deg, rgba(244, 114, 182, 0.34), rgba(236, 72, 153, 0.24)); mix-blend-mode: color;',
-                        imgFilter: 'saturate(1.15) brightness(1.04)'
-                    };
-                case 'Red':
-                    return {
-                        backdropBg: '#450a0a',
-                        tintCss: 'background: linear-gradient(135deg, rgba(239, 68, 68, 0.36), rgba(185, 28, 28, 0.26)); mix-blend-mode: color;',
-                        imgFilter: 'saturate(1.2) contrast(1.05)'
-                    };
-                case 'Black':
-                default:
-                    return {
-                        backdropBg: '#09090b',
-                        tintCss: 'background: rgba(9, 9, 11, 0.08);',
-                        imgFilter: 'none'
-                    };
+        function translateCategory(cat) {
+            const lang = state.lang || 'en';
+            return translations[lang]?.categoryNames?.[cat] || cat;
+        }
+
+        function translateColor(colorName) {
+            const lang = state.lang || 'en';
+            return translations[lang]?.colorNames?.[colorName] || colorName;
+        }
+
+        function setLanguage(lang) {
+            state.lang = (lang === 'fr') ? 'fr' : 'en';
+            try {
+                localStorage.setItem(LANG_STORAGE_KEY, state.lang);
+            } catch (e) {
+                // Ignore storage errors
+            }
+
+            const btnEn = document.getElementById('lang-btn-en');
+            const btnFr = document.getElementById('lang-btn-fr');
+            if (btnEn && btnFr) {
+                if (state.lang === 'fr') {
+                    btnFr.className = 'px-2.5 py-1 rounded-full font-bold transition-colors bg-yellow-400 text-black cursor-pointer';
+                    btnEn.className = 'px-2.5 py-1 rounded-full font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer';
+                } else {
+                    btnEn.className = 'px-2.5 py-1 rounded-full font-bold transition-colors bg-yellow-400 text-black cursor-pointer';
+                    btnFr.className = 'px-2.5 py-1 rounded-full font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer';
+                }
+            }
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const val = t(key);
+                if (val) {
+                    el.innerHTML = val;
+                }
+            });
+
+            const nameInput = document.getElementById('customer-name');
+            const addressInput = document.getElementById('delivery-address');
+            const phoneInput = document.getElementById('customer-phone');
+            if (nameInput) nameInput.placeholder = t('customerNamePlaceholder');
+            if (addressInput) addressInput.placeholder = t('deliveryAddressPlaceholder');
+            if (phoneInput) phoneInput.placeholder = t('phoneNumberPlaceholder');
+
+            ['T-Shirt', 'Hoodie', 'Pants', 'Shoe', 'Cap/Hat'].forEach(cat => {
+                const tabEl = document.getElementById(`tab-${cat}`);
+                if (tabEl) tabEl.textContent = translateCategory(cat);
+            });
+
+            selectCategory(state.category);
+            renderSelectedItemsBag();
+            renderShowcase();
+            if (activeProductViewItem) {
+                document.getElementById('pv-category-badge').textContent = translateCategory(state.category);
+                renderProductViewOptions();
+                applyProductViewColorPreview();
             }
         }
 
@@ -1124,6 +1344,42 @@
                 showToast('Please manually select and copy the text.');
             }
             document.body.removeChild(helper);
+        }
+
+        // --- Garment Color Preview Helpers ---
+        function getSelectedColorMeta(category, colorName) {
+            const list = catalogConfig[category]?.colors || [];
+            return list.find(c => c.name === colorName) || { name: colorName, hex: '#09090b', border: '#3f3f46' };
+        }
+
+        function getColorPreviewVisuals(colorName) {
+            switch (colorName) {
+                case 'White':
+                    return {
+                        backdropBg: '#e4e4e7',
+                        imgFilter: 'brightness(1.12) contrast(0.96)',
+                        tintCss: 'background: rgba(255, 255, 255, 0.18); mix-blend-mode: screen;'
+                    };
+                case 'Pink':
+                    return {
+                        backdropBg: '#500724',
+                        imgFilter: 'saturate(1.15)',
+                        tintCss: 'background: rgba(244, 114, 182, 0.34); mix-blend-mode: color;'
+                    };
+                case 'Red':
+                    return {
+                        backdropBg: '#450a0a',
+                        imgFilter: 'saturate(1.2)',
+                        tintCss: 'background: rgba(239, 68, 68, 0.36); mix-blend-mode: color;'
+                    };
+                case 'Black':
+                default:
+                    return {
+                        backdropBg: '#09090b',
+                        imgFilter: 'none',
+                        tintCss: 'background: transparent;'
+                    };
+            }
         }
 
         // --- Global Shared Visitor Counter (Counts Every Visit Worldwide) ---
@@ -1197,57 +1453,50 @@
 
             for (const ep of endpoints) {
                 try {
-                    const res = await fetchWithTimeout(ep.url, { mode: 'cors' }, 4500);
-                    if (res.ok) {
+                    const res = await fetchWithTimeout(ep.url, {}, 4500);
+                    if (res && res.ok) {
                         const data = await res.json();
                         const val = ep.parse(data);
                         if (typeof val === 'number' && val > 0) {
+                            updateVisitorBadges(val);
                             return val;
                         }
                     }
-                } catch (err) {
-                    // Try next global counter endpoint
+                } catch (e) {
+                    // Try next global endpoint
                 }
             }
             return null;
         }
 
-        let visitorPollStarted = false;
+        let globalVisitorPollTimer = null;
 
         async function startGlobalVisitorCounter() {
-            const liveCount = await hitGlobalCounterEndpoints(true);
-            if (typeof liveCount === 'number' && liveCount > 0) {
-                updateVisitorBadges(liveCount);
-            }
-
-            if (visitorPollStarted) return;
-            visitorPollStarted = true;
-
-            setInterval(async () => {
-                if (window.gadelaCloud?.enabled || document.hidden) return;
-                const latestGlobal = await hitGlobalCounterEndpoints(false);
-                if (typeof latestGlobal === 'number' && latestGlobal > 0) {
-                    updateVisitorBadges(latestGlobal);
-                }
-            }, 20000);
-        }
-        window.startGlobalVisitorCounter = startGlobalVisitorCounter;
-
-        async function trackStoreVisitor() {
             try {
                 const cached = parseInt(localStorage.getItem(LOCAL_VISITORS_KEY) || '0', 10);
                 if (cached > 0) {
                     updateVisitorBadges(cached);
                 }
             } catch (e) {
-                // Ignore storage errors
+                // Ignore storage read error
             }
 
-            if (window.gadelaCloud?.enabled) {
-                return;
-            }
+            await hitGlobalCounterEndpoints(true);
 
-            await startGlobalVisitorCounter();
+            if (!globalVisitorPollTimer) {
+                globalVisitorPollTimer = setInterval(() => {
+                    if (!document.hidden && !window.gadelaCloud?.enabled) {
+                        hitGlobalCounterEndpoints(false);
+                    }
+                }, 20000);
+            }
+        }
+        window.startGlobalVisitorCounter = startGlobalVisitorCounter;
+
+        function trackStoreVisitor() {
+            if (!window.gadelaCloud?.enabled) {
+                startGlobalVisitorCounter();
+            }
         }
 
         // --- Direct WhatsApp DM Navigation ---
@@ -1327,7 +1576,7 @@
                 dotEl.style.borderColor = colorMeta.border;
             }
             if (textEl) {
-                textEl.textContent = `${state.color} • ${state.size}`;
+                textEl.textContent = `${translateColor(state.color)} • ${state.size}`;
             }
         }
 
@@ -1339,7 +1588,7 @@
             const priceEl = document.getElementById('pv-price');
             const catBadge = document.getElementById('pv-category-badge');
 
-            catBadge.textContent = state.category;
+            catBadge.textContent = translateCategory(state.category);
             imgEl.src = item.image;
             imgEl.onerror = () => {
                 imgEl.src = 'https://placehold.co/400x500/18181b/eab308?text=GADELA';
@@ -1388,7 +1637,7 @@
                 }`;
                 btn.innerHTML = `
                     <span class="w-3 h-3 rounded-full inline-block" style="background-color: ${colorObj.hex}; border: 1px solid ${colorObj.border};"></span>
-                    <span>${colorObj.name}</span>
+                    <span>${translateColor(colorObj.name)}</span>
                 `;
                 colorsContainer.appendChild(btn);
             });
@@ -1548,7 +1797,7 @@
                 if (bagTotalBar) bagTotalBar.classList.add('hidden');
                 container.innerHTML = `
                     <div class="text-xs text-zinc-500 bg-zinc-900/50 border border-dashed border-zinc-800 rounded-xl p-3 text-center">
-                        No items selected yet. Tap designs above or click <strong>Add Current Piece</strong> to select multiple items.
+                        ${t('noItemsEmptyBag')}
                     </div>
                 `;
                 return;
@@ -1565,14 +1814,15 @@
             }
 
             state.selectedItems.forEach(item => {
-                const label = item.designTitle ? `${item.category} — ${item.designTitle}` : item.category;
+                const catDisplay = translateCategory(item.category);
+                const label = item.designTitle ? `${catDisplay} — ${item.designTitle}` : catDisplay;
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2';
                 row.innerHTML = `
                     <div class="min-w-0">
                         <p class="text-xs font-bold text-white truncate">${label}</p>
                         <p class="text-[11px] text-zinc-400">
-                            Color: <span class="text-zinc-200">${item.color}</span> • Size: <span class="text-zinc-200">${item.size}</span>
+                            ${t('colorWord')}: <span class="text-zinc-200">${translateColor(item.color)}</span> • ${t('sizeWord')}: <span class="text-zinc-200">${item.size}</span>
                             ${item.price ? `• <span class="text-yellow-400">${item.price}</span>` : ''}
                         </p>
                     </div>
@@ -1601,7 +1851,8 @@
                             'T-Shirt': parsed.collections?.['T-Shirt'] || [],
                             'Hoodie': parsed.collections?.['Hoodie'] || [],
                             'Pants': parsed.collections?.['Pants'] || [],
-                            'Shoe': parsed.collections?.['Shoe'] || []
+                            'Shoe': parsed.collections?.['Shoe'] || [],
+                            'Cap/Hat': parsed.collections?.['Cap/Hat'] || []
                         },
                         showcase: parsed.showcase || []
                     };
@@ -1621,7 +1872,8 @@
                                 'T-Shirt': remoteData.collections['T-Shirt'] || [],
                                 'Hoodie': remoteData.collections['Hoodie'] || [],
                                 'Pants': remoteData.collections['Pants'] || [],
-                                'Shoe': remoteData.collections['Shoe'] || []
+                                'Shoe': remoteData.collections['Shoe'] || [],
+                                'Cap/Hat': remoteData.collections['Cap/Hat'] || []
                             },
                             showcase: remoteData.showcase || storeData.showcase
                         };
@@ -1668,16 +1920,20 @@
 
             const totalUploaded = Object.values(storeData.collections).reduce((acc, arr) => acc + arr.length, 0);
             if (totalUploaded > 0) {
-                statusBadge.textContent = `${totalUploaded} Design${totalUploaded > 1 ? 's' : ''} Live`;
+                statusBadge.textContent = state.lang === 'fr'
+                    ? `${totalUploaded} Modèle${totalUploaded > 1 ? 's' : ''} en ligne`
+                    : `${totalUploaded} Design${totalUploaded > 1 ? 's' : ''} Live`;
                 statusBadge.classList.replace('text-zinc-400', 'text-yellow-400');
             } else {
-                statusBadge.textContent = 'Designs: Pending Upload';
+                statusBadge.textContent = t('designsPending');
                 statusBadge.classList.replace('text-yellow-400', 'text-zinc-400');
             }
 
             slotHelper.textContent = items.length > 0
-                ? `Previewing in ${state.color} — Tap any design to view`
-                : 'Empty Slots — Ready for Images';
+                ? (state.lang === 'fr'
+                    ? `Aperçu en ${translateColor(state.color)} — Appuyez pour voir`
+                    : `Previewing in ${state.color} — Tap any design to view`)
+                : t('emptySlotsHelper');
 
             items.forEach((item) => {
                 const matchingEntries = state.selectedItems.filter(
@@ -1701,13 +1957,13 @@
                     <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
                     <span class="absolute top-2 left-2 z-10 inline-flex items-center gap-1 bg-black/75 border border-zinc-700/80 px-2 py-0.5 rounded-full text-[10px] font-semibold text-zinc-100 backdrop-blur-sm">
                         <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${colorMeta.hex}; border: 1px solid ${colorMeta.border};"></span>
-                        <span>${state.color}</span>
+                        <span>${translateColor(state.color)}</span>
                     </span>
-                    ${totalSelectedForDesign > 0 ? `<span class="absolute top-2 right-2 z-10 bg-yellow-400 text-black text-[10px] font-bold px-2 py-0.5 rounded-full">Selected (×${totalSelectedForDesign})</span>` : ''}
+                    ${totalSelectedForDesign > 0 ? `<span class="absolute top-2 right-2 z-10 bg-yellow-400 text-black text-[10px] font-bold px-2 py-0.5 rounded-full">×${totalSelectedForDesign}</span>` : ''}
                     <div class="relative z-10 p-2.5">
                         <p class="text-xs font-bold text-white leading-tight truncate">${item.title}</p>
                         ${item.price ? `<p class="text-[11px] font-semibold text-yellow-400 mt-0.5">${item.price}</p>` : ''}
-                        <p class="text-[10px] text-zinc-300 mt-0.5 flex items-center gap-1"><i class="fa-solid fa-eye text-[9px] text-yellow-400"></i> Tap to view</p>
+                        <p class="text-[10px] text-zinc-300 mt-0.5 flex items-center gap-1"><i class="fa-solid fa-eye text-[9px] text-yellow-400"></i> ${t('tapToView')}</p>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -1720,8 +1976,8 @@
                 emptyDiv.className = 'aspect-[4/5] rounded-xl border-2 border-dashed border-zinc-800 bg-zinc-900/40 flex flex-col items-center justify-center p-3 text-center';
                 emptyDiv.innerHTML = `
                     <i class="fa-regular fa-image text-zinc-700 text-xl mb-1.5"></i>
-                    <span class="text-[11px] text-zinc-500 font-medium">Design Slot ${slotNum}</span>
-                    <span class="text-[10px] text-zinc-600 mt-0.5">Empty</span>
+                    <span class="text-[11px] text-zinc-500 font-medium">${state.lang === 'fr' ? 'Emplacement' : 'Design Slot'} ${slotNum}</span>
+                    <span class="text-[10px] text-zinc-600 mt-0.5">${t('emptyLabel')}</span>
                 `;
                 grid.appendChild(emptyDiv);
             }
@@ -1750,7 +2006,7 @@
             const src = entry.mediaUrl || entry.image || '';
 
             captionEl.textContent = entry.caption || 'GADELA Look';
-            counterEl.textContent = `${currentReviewIndex + 1} of ${list.length}`;
+            counterEl.textContent = `${currentReviewIndex + 1} / ${list.length}`;
 
             if (isVideoEntry(entry)) {
                 mediaContainer.innerHTML = `<video src="${src}" controls autoplay playsinline class="max-h-[75vh] w-full object-contain bg-black"></video>`;
@@ -1780,10 +2036,12 @@
             grid.innerHTML = '';
 
             if (list.length > 0) {
-                badge.textContent = `${list.length} Item${list.length > 1 ? 's' : ''}`;
+                badge.textContent = state.lang === 'fr'
+                    ? `${list.length} Média${list.length > 1 ? 's' : ''}`
+                    : `${list.length} Item${list.length > 1 ? 's' : ''}`;
                 badge.classList.replace('text-zinc-500', 'text-yellow-400');
             } else {
-                badge.textContent = 'Empty';
+                badge.textContent = t('emptyLabel');
                 badge.classList.replace('text-yellow-400', 'text-zinc-500');
             }
 
@@ -1810,7 +2068,7 @@
                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>
                     <div class="relative z-10 p-2.5 w-full">
                         <span class="text-xs font-semibold text-white block truncate">${entry.caption || 'GADELA Look'}</span>
-                        <span class="text-[10px] text-yellow-400/90 block mt-0.5">${isVideo ? 'Tap to play video' : 'Tap to review'}</span>
+                        <span class="text-[10px] text-yellow-400/90 block mt-0.5">${isVideo ? t('tapToPlayVideo') : t('tapToReview')}</span>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -1840,7 +2098,10 @@
             }
 
             if (!catConfig.sizes.includes(state.size)) {
-                state.size = category === 'Shoe' ? '42' : (category === 'Pants' ? 'L (33-34)' : 'L');
+                if (category === 'Shoe') state.size = '42';
+                else if (category === 'Pants') state.size = 'L (33-34)';
+                else if (category === 'Cap/Hat') state.size = 'One Size (Adjustable)';
+                else state.size = 'L';
             }
 
             document.querySelectorAll('.category-tab').forEach(btn => {
@@ -1848,12 +2109,16 @@
                 btn.classList.add('bg-zinc-900/80', 'text-zinc-300', 'border-zinc-800');
             });
             const activeBtn = document.getElementById(`tab-${category}`);
-            activeBtn.classList.remove('bg-zinc-900/80', 'text-zinc-300', 'border-zinc-800');
-            activeBtn.classList.add('bg-white', 'text-black', 'border-white', 'shadow-md');
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-zinc-900/80', 'text-zinc-300', 'border-zinc-800');
+                activeBtn.classList.add('bg-white', 'text-black', 'border-white', 'shadow-md');
+            }
 
-            document.getElementById('active-category-title').textContent = category;
-            document.getElementById('slot-category-name').textContent = category;
-            document.getElementById('size-label').textContent = catConfig.sizeLabel;
+            const translatedCat = translateCategory(category);
+            document.getElementById('active-category-title').textContent = translatedCat;
+            document.getElementById('slot-category-name').textContent = translatedCat;
+            const langSizeLabel = translations[state.lang || 'en']?.sizeLabels?.[category] || catConfig.sizeLabel;
+            document.getElementById('size-label').textContent = langSizeLabel;
 
             renderColors();
             renderSizes();
@@ -1882,7 +2147,7 @@
                 }`;
                 btn.innerHTML = `
                     <span class="w-3.5 h-3.5 rounded-full inline-block" style="background-color: ${colorObj.hex}; border: 1px solid ${colorObj.border};"></span>
-                    <span>${colorObj.name}</span>
+                    <span>${translateColor(colorObj.name)}</span>
                 `;
                 container.appendChild(btn);
             });
@@ -1924,7 +2189,7 @@
             const formTotalAmount = document.getElementById('form-total-amount');
 
             if (builderBadge) {
-                builderBadge.textContent = `${state.category} • ${state.color} • Size ${state.size}`;
+                builderBadge.textContent = `${translateCategory(state.category)} • ${translateColor(state.color)} • ${t('sizeWord')} ${state.size}`;
             }
 
             const items = getEffectiveOrderItems();
@@ -1932,7 +2197,8 @@
             const totals = calculateItemsTotal(items);
 
             if (totalQtyBadge) {
-                totalQtyBadge.textContent = `${totalQty} Piece${totalQty === 1 ? '' : 's'}`;
+                const pieceUnit = totalQty === 1 ? t('piecesSingular') : t('piecesPlural');
+                totalQtyBadge.textContent = `${totalQty} ${pieceUnit}`;
                 totalQtyBadge.className = totalQty > 0
                     ? 'text-[11px] font-bold text-yellow-400'
                     : 'text-[11px] font-bold text-zinc-400';
@@ -1949,12 +2215,13 @@
 
             if (formDisplay) {
                 if (items.length === 0) {
-                    formDisplay.innerHTML = `<span class="text-zinc-500 font-normal">No items selected yet. Choose your clothing from the collection first.</span>`;
+                    formDisplay.innerHTML = `<span class="text-zinc-500 font-normal">${t('noItemsForm')}</span>`;
                 } else {
                     formDisplay.innerHTML = items.map(item => {
-                        const name = item.designTitle ? `${item.category} (${item.designTitle})` : item.category;
+                        const catLabel = translateCategory(item.category);
+                        const name = item.designTitle ? `${catLabel} (${item.designTitle})` : catLabel;
                         const pricePart = item.price ? ` • ${item.price}` : '';
-                        return `<div>• ${name} — ${item.color} (Size: ${item.size}${pricePart}) <span class="text-yellow-400 font-bold">×${item.qty}</span></div>`;
+                        return `<div>• ${name} — ${translateColor(item.color)} (${t('sizeWord')}: ${item.size}${pricePart}) <span class="text-yellow-400 font-bold">×${item.qty}</span></div>`;
                     }).join('');
                 }
             }
@@ -3188,7 +3455,7 @@
                             <img src="${item.image}" class="w-10 h-10 rounded-lg object-cover bg-zinc-950 shrink-0" onerror="this.src='https://placehold.co/80x80/18181b/eab308?text=G'">
                             <div class="min-w-0">
                                 <p class="text-xs font-bold text-white truncate">${item.title}</p>
-                                <p class="text-[11px] text-zinc-400">${cat} ${item.price ? '• ' + item.price : ''}</p>
+                                <p class="text-[11px] text-zinc-400">${translateCategory(cat)} ${item.price ? '• ' + item.price : ''}</p>
                             </div>
                         </div>
                         <button type="button" onclick="removeCollectionItem('${cat}', ${item.id})" class="text-zinc-500 hover:text-red-400 p-2 cursor-pointer" title="Delete">
@@ -3264,7 +3531,14 @@
         // --- App Startup ---
         function bootGadelaApp() {
             try {
+                let savedLang = 'en';
+                try {
+                    savedLang = localStorage.getItem(LANG_STORAGE_KEY) || (navigator.language?.toLowerCase().startsWith('fr') ? 'fr' : 'en');
+                } catch (e) {
+                    savedLang = 'en';
+                }
                 initializeStoreData();
+                setLanguage(savedLang);
                 updateReceiptModalDmTarget(state.targetWhatsApp);
                 trackStoreVisitor();
             } catch (err) {
