@@ -926,7 +926,12 @@
         }
 
         async function initGadelaCloud() {
-            if (!hasFirebaseConfig) return;
+            if (!hasFirebaseConfig) {
+                if (typeof window.startGlobalVisitorCounter === 'function') {
+                    window.startGlobalVisitorCounter();
+                }
+                return;
+            }
             try {
                 const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
@@ -945,6 +950,9 @@
                 await incrementCloudVisitorCount();
             } catch (err) {
                 console.warn('Cloud init skipped or failed:', err);
+                if (typeof window.startGlobalVisitorCounter === 'function') {
+                    window.startGlobalVisitorCounter();
+                }
             }
         }
 
@@ -957,7 +965,12 @@
     <!-- SECTION 6: CORE STOREFRONT & OWNER STUDIO LOGIC                       -->
     <!-- ===================================================================== -->
     <script>
-        document.getElementById('year').textContent = new Date().getFullYear();
+        try {
+            const yearEl = document.getElementById('year');
+            if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+        } catch (e) {
+            // Ignore DOM timing errors
+        }
 
         // --- Storage Keys & Constants ---
         const STORAGE_KEY = 'gadela_store_v1';
@@ -1161,6 +1174,10 @@
                     {
                         url: `https://api.countapi.xyz/hit/gadelatmh.github.io/gadela-store-visitors?t=${ts}`,
                         parse: (d) => d && typeof d.value === 'number' ? d.value : null
+                    },
+                    {
+                        url: `https://api.counterapi.dev/v1/gadela-money-hunter-store/visits/up?t=${ts}`,
+                        parse: (d) => d && typeof d.count === 'number' ? d.count : null
                     }
                 ]
                 : [
@@ -1171,6 +1188,10 @@
                     {
                         url: `https://api.countapi.xyz/get/gadelatmh.github.io/gadela-store-visitors?t=${ts}`,
                         parse: (d) => d && typeof d.value === 'number' ? d.value : null
+                    },
+                    {
+                        url: `https://api.counterapi.dev/v1/gadela-money-hunter-store/visits?t=${ts}`,
+                        parse: (d) => d && typeof d.count === 'number' ? d.count : null
                     }
                 ];
 
@@ -1191,6 +1212,27 @@
             return null;
         }
 
+        let visitorPollStarted = false;
+
+        async function startGlobalVisitorCounter() {
+            const liveCount = await hitGlobalCounterEndpoints(true);
+            if (typeof liveCount === 'number' && liveCount > 0) {
+                updateVisitorBadges(liveCount);
+            }
+
+            if (visitorPollStarted) return;
+            visitorPollStarted = true;
+
+            setInterval(async () => {
+                if (window.gadelaCloud?.enabled || document.hidden) return;
+                const latestGlobal = await hitGlobalCounterEndpoints(false);
+                if (typeof latestGlobal === 'number' && latestGlobal > 0) {
+                    updateVisitorBadges(latestGlobal);
+                }
+            }, 20000);
+        }
+        window.startGlobalVisitorCounter = startGlobalVisitorCounter;
+
         async function trackStoreVisitor() {
             try {
                 const cached = parseInt(localStorage.getItem(LOCAL_VISITORS_KEY) || '0', 10);
@@ -1205,18 +1247,7 @@
                 return;
             }
 
-            const liveCount = await hitGlobalCounterEndpoints(true);
-            if (typeof liveCount === 'number' && liveCount > 0) {
-                updateVisitorBadges(liveCount);
-            }
-
-            setInterval(async () => {
-                if (window.gadelaCloud?.enabled || document.hidden) return;
-                const latestGlobal = await hitGlobalCounterEndpoints(false);
-                if (typeof latestGlobal === 'number' && latestGlobal > 0) {
-                    updateVisitorBadges(latestGlobal);
-                }
-            }, 20000);
+            await startGlobalVisitorCounter();
         }
 
         // --- Direct WhatsApp DM Navigation ---
@@ -3231,11 +3262,21 @@
         }
 
         // --- App Startup ---
-        window.addEventListener('DOMContentLoaded', () => {
-            trackStoreVisitor();
-            initializeStoreData();
-            updateReceiptModalDmTarget(state.targetWhatsApp);
-        });
+        function bootGadelaApp() {
+            try {
+                initializeStoreData();
+                updateReceiptModalDmTarget(state.targetWhatsApp);
+                trackStoreVisitor();
+            } catch (err) {
+                console.warn('Storefront startup error:', err);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', bootGadelaApp);
+        } else {
+            bootGadelaApp();
+        }
     </script>
 </body>
 </html>
