@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- SEO Meta Tags for Search Engine Indexing -->
+    <!-- SEO Meta Tags so Google indexes GADELA properly after GitHub Pages launch -->
     <title>GADELA | Money Hunter — Official Streetwear</title>
     <meta name="description" content="GADELA means Money Hunter in Ewé. Official streetwear collection: T-Shirts, Hoodies, Pants, and Shoes. Order directly via WhatsApp.">
     <meta name="keywords" content="GADELA, Money Hunter, Streetwear, T-Shirt, Hoodie, Pants, Shoe, Fashion">
@@ -20,7 +20,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
-    <!-- Tailwind Theme Tokens -->
     <script>
         tailwind.config = {
             theme: {
@@ -720,7 +719,7 @@
                                 </button>
                             </div>
                             <p class="text-[11px] text-zinc-400 leading-relaxed">
-                                Orders are generated as a <strong class="text-red-400">Black & Red GADELA Receipt Image</strong> with the official red-and-black GADELA logo and scannable white QR code.
+                                Orders are generated as a <strong class="text-red-400">Black & Red GADELA Receipt Image</strong> with the official red-and-black GADELA logo and scannable white QR code—no plain text messages.
                             </p>
                         </div>
                     </form>
@@ -765,21 +764,21 @@
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 5: CLOUD SYNC MODULE (REAL-TIME RECEIPTS & VISITORS)          -->
+    <!-- SECTION 5: REAL-TIME CLOUD SYNC MODULE (RECEIPTS & VISITOR COUNT)     -->
     <!-- ===================================================================== -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getFirestore, collection, doc, getDoc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-        const CLOUD_APP_ID = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'gadela-money-hunter-store';
-        const hasFirebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config);
+        const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'gadela-store-default';
 
         window.gadelaCloud = {
             enabled: false,
             db: null,
             user: null,
-            appId: CLOUD_APP_ID,
+            appId,
             recordsUnsub: null,
             visitorUnsub: null,
             syncOrderReceipt,
@@ -1114,42 +1113,110 @@
             document.body.removeChild(helper);
         }
 
-        // --- Visitor Counter ---
+        // --- Global Shared Visitor Counter (Counts Every Visit Worldwide) ---
+        let lastKnownGlobalVisitors = 0;
+
         function updateVisitorBadges(count) {
-            const formatted = Number(count || 0).toLocaleString();
+            const numericCount = Number(count || 0);
+            if (!Number.isFinite(numericCount) || numericCount <= 0) return;
+            if (numericCount < lastKnownGlobalVisitors) return;
+
+            lastKnownGlobalVisitors = numericCount;
+            const formatted = numericCount.toLocaleString();
             const h = document.getElementById('visitor-count-header');
             const f = document.getElementById('visitor-count-footer');
             if (h) h.textContent = formatted;
             if (f) f.textContent = formatted;
+
+            try {
+                localStorage.setItem(LOCAL_VISITORS_KEY, String(numericCount));
+            } catch (e) {
+                // Ignore storage quota issues
+            }
         }
         window.updateVisitorBadges = updateVisitorBadges;
 
-        async function trackStoreVisitor() {
-            let localCount = 1;
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
             try {
-                const raw = localStorage.getItem(LOCAL_VISITORS_KEY);
-                localCount = raw ? (parseInt(raw, 10) || 0) + 1 : 1;
-                localStorage.setItem(LOCAL_VISITORS_KEY, String(localCount));
-            } catch (e) {
-                localCount = 1;
+                return await fetch(url, {
+                    ...options,
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+            } finally {
+                clearTimeout(timer);
             }
-            updateVisitorBadges(localCount);
+        }
+
+        async function hitGlobalCounterEndpoints(increment = true) {
+            const ts = Date.now();
+            const endpoints = increment
+                ? [
+                    {
+                        url: `https://api.counterapi.dev/v1/gadelatmh-gadela-store/global-visitors/up?t=${ts}`,
+                        parse: (d) => d && typeof d.count === 'number' ? d.count : null
+                    },
+                    {
+                        url: `https://api.countapi.xyz/hit/gadelatmh.github.io/gadela-store-visitors?t=${ts}`,
+                        parse: (d) => d && typeof d.value === 'number' ? d.value : null
+                    }
+                ]
+                : [
+                    {
+                        url: `https://api.counterapi.dev/v1/gadelatmh-gadela-store/global-visitors?t=${ts}`,
+                        parse: (d) => d && typeof d.count === 'number' ? d.count : null
+                    },
+                    {
+                        url: `https://api.countapi.xyz/get/gadelatmh.github.io/gadela-store-visitors?t=${ts}`,
+                        parse: (d) => d && typeof d.value === 'number' ? d.value : null
+                    }
+                ];
+
+            for (const ep of endpoints) {
+                try {
+                    const res = await fetchWithTimeout(ep.url, { mode: 'cors' }, 4500);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const val = ep.parse(data);
+                        if (typeof val === 'number' && val > 0) {
+                            return val;
+                        }
+                    }
+                } catch (err) {
+                    // Try next global counter endpoint
+                }
+            }
+            return null;
+        }
+
+        async function trackStoreVisitor() {
+            try {
+                const cached = parseInt(localStorage.getItem(LOCAL_VISITORS_KEY) || '0', 10);
+                if (cached > 0) {
+                    updateVisitorBadges(cached);
+                }
+            } catch (e) {
+                // Ignore storage errors
+            }
 
             if (window.gadelaCloud?.enabled) {
                 return;
             }
 
-            try {
-                const res = await fetch('https://api.counterapi.dev/v1/gadela-money-hunter-store/visits/up');
-                if (res.ok) {
-                    const data = await res.json();
-                    if (typeof data.count === 'number') {
-                        updateVisitorBadges(Math.max(data.count, localCount));
-                    }
-                }
-            } catch (e) {
-                // Offline / blocked fallback keeps local count
+            const liveCount = await hitGlobalCounterEndpoints(true);
+            if (typeof liveCount === 'number' && liveCount > 0) {
+                updateVisitorBadges(liveCount);
             }
+
+            setInterval(async () => {
+                if (window.gadelaCloud?.enabled || document.hidden) return;
+                const latestGlobal = await hitGlobalCounterEndpoints(false);
+                if (typeof latestGlobal === 'number' && latestGlobal > 0) {
+                    updateVisitorBadges(latestGlobal);
+                }
+            }, 20000);
         }
 
         // --- Direct WhatsApp DM Navigation ---
