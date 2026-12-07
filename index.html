@@ -21,7 +21,6 @@
     <script id="jsqr-script" src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(s);})()"></script>
 
     <script>
-        // Configure Tailwind fonts and brand palette
         tailwind.config = {
             theme: {
                 extend: {
@@ -1333,6 +1332,8 @@
 
         // --- Storage Keys & Constants ---
         const STORAGE_KEY = 'gadela_store_v1';
+        const IDB_NAME = 'gadela_store_db_v1';
+        const IDB_STORE_NAME = 'store_state';
         const PIN_STORAGE_KEY = 'gadela_owner_pin_hash_v1';
         const RECEIPT_RECORDS_KEY = 'gadela_receipt_records_v1';
         const LANG_STORAGE_KEY = 'gadela_lang_v1';
@@ -2191,31 +2192,91 @@
             });
         }
 
-        // --- Store Persistence & Rendering ---
+        // --- Store Persistence & Rendering (IndexedDB + LocalStorage + Remote JSON) ---
+        function openStoreIndexedDB() {
+            return new Promise((resolve, reject) => {
+                if (typeof indexedDB === 'undefined') {
+                    reject(new Error('IndexedDB unavailable'));
+                    return;
+                }
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
+                        db.createObjectStore(IDB_STORE_NAME);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+            });
+        }
+
+        async function readStoreFromIndexedDB() {
+            try {
+                const db = await openStoreIndexedDB();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE_NAME, 'readonly');
+                    const store = tx.objectStore(IDB_STORE_NAME);
+                    const req = store.get(STORAGE_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function writeStoreToIndexedDB(payload) {
+            try {
+                const db = await openStoreIndexedDB();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(IDB_STORE_NAME);
+                    const req = store.put(payload, STORAGE_KEY);
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => resolve(false);
+                });
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function applyParsedStoreSnapshot(parsed) {
+            if (!parsed || typeof parsed !== 'object') return;
+            const normalizedVideos = normalizeWelcomeVideosArray(parsed);
+            storeData = {
+                logoUrl: parsed.logoUrl || DEFAULT_GADELA_RED_BLACK_LOGO,
+                welcomeVideos: normalizedVideos,
+                welcomeVideoUrl: normalizedVideos[0] || '',
+                collections: {
+                    'T-Shirt': parsed.collections?.['T-Shirt'] || [],
+                    'Hoodie': parsed.collections?.['Hoodie'] || [],
+                    'Pants': parsed.collections?.['Pants'] || [],
+                    'Shoe': parsed.collections?.['Shoe'] || [],
+                    'Cap/Hat': parsed.collections?.['Cap/Hat'] || []
+                },
+                showcase: parsed.showcase || []
+            };
+        }
+
         async function initializeStoreData() {
             let hasLocalData = false;
-            try {
-                const savedLocal = localStorage.getItem(STORAGE_KEY);
-                if (savedLocal) {
-                    const parsed = JSON.parse(savedLocal);
-                    hasLocalData = true;
-                    const normalizedVideos = normalizeWelcomeVideosArray(parsed);
-                    storeData = {
-                        logoUrl: parsed.logoUrl || DEFAULT_GADELA_RED_BLACK_LOGO,
-                        welcomeVideos: normalizedVideos,
-                        welcomeVideoUrl: normalizedVideos[0] || '',
-                        collections: {
-                            'T-Shirt': parsed.collections?.['T-Shirt'] || [],
-                            'Hoodie': parsed.collections?.['Hoodie'] || [],
-                            'Pants': parsed.collections?.['Pants'] || [],
-                            'Shoe': parsed.collections?.['Shoe'] || [],
-                            'Cap/Hat': parsed.collections?.['Cap/Hat'] || []
-                        },
-                        showcase: parsed.showcase || []
-                    };
+            const savedIdb = await readStoreFromIndexedDB();
+            if (savedIdb && typeof savedIdb === 'object') {
+                hasLocalData = true;
+                applyParsedStoreSnapshot(savedIdb);
+            } else {
+                try {
+                    const savedLocal = localStorage.getItem(STORAGE_KEY);
+                    if (savedLocal) {
+                        const parsed = JSON.parse(savedLocal);
+                        hasLocalData = true;
+                        applyParsedStoreSnapshot(parsed);
+                        writeStoreToIndexedDB(storeData);
+                    }
+                } catch (e) {
+                    console.warn('Local storage read fallback');
                 }
-            } catch (e) {
-                console.warn('Local storage read fallback');
             }
 
             if (!hasLocalData) {
@@ -2254,13 +2315,13 @@
 
         function saveStoreLocally() {
             storeData.welcomeVideoUrl = (storeData.welcomeVideos && storeData.welcomeVideos[0]) || '';
+            writeStoreToIndexedDB(storeData);
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(storeData));
                 return true;
             } catch (e) {
-                console.warn('Storage quota or write error:', e);
-                showToast('Browser storage is full! Try a shorter trim, smaller clip, or paste a video URL.');
-                return false;
+                console.warn('localStorage quota reached; using IndexedDB for large video media:', e);
+                return true;
             }
         }
 
@@ -4642,6 +4703,7 @@
             renderStudioVideoSlotButtons();
             syncStudioVideoInputs();
             renderAdminColorUploadSlots();
+
             const itemsList = document.getElementById('admin-items-list');
             itemsList.innerHTML = '';
 
@@ -4663,10 +4725,10 @@
                             <img src="${thumbSrc}" class="w-10 h-10 rounded-lg object-cover bg-zinc-950 shrink-0" onerror="this.src='https://placehold.co/80x80/18181b/eab308?text=G'">
                             <div class="min-w-0">
                                 <p class="text-xs font-bold text-white truncate">${item.title}</p>
-                                <p class="text-[11px] text-zinc-400 truncate">${translateCategory(cat)} ${item.price ? '• ' + item.price : ''}${colorInfo}</p>
+                                <p class="text-[11px] text-zinc-400 truncate">${cat}${item.price ? ` • ${item.price}` : ''}${colorInfo}</p>
                             </div>
                         </div>
-                        <button type="button" onclick="removeCollectionItem(decodeURIComponent('${encodedCat}'), decodeURIComponent('${encodedId}'))" class="text-zinc-400 hover:text-red-400 p-2 rounded-lg hover:bg-zinc-800 cursor-pointer shrink-0" title="Delete">
+                        <button type="button" onclick="removeCollectionItem(decodeURIComponent('${encodedCat}'), decodeURIComponent('${encodedId}'))" class="text-zinc-500 hover:text-red-400 p-2 cursor-pointer" title="Delete">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
                     `;
@@ -4675,7 +4737,7 @@
             }
 
             if (!hasAny) {
-                itemsList.innerHTML = '<p class="text-xs text-zinc-500 col-span-2 py-3 text-center">No designs uploaded yet. Use the form above to add your first item.</p>';
+                itemsList.innerHTML = '<p class="text-xs text-zinc-500 col-span-full py-2">No designs uploaded yet. Add your first T-Shirt, Hoodie, Pants, Shoe, or Cap/Hat above.</p>';
             }
 
             const showcaseList = document.getElementById('admin-showcase-list');
@@ -4685,53 +4747,94 @@
                 const isVideo = isVideoEntry(entry);
                 const deleteArg = entry && entry.id !== undefined && entry.id !== null ? String(entry.id) : String(idx);
                 const encodedId = encodeURIComponent(deleteArg);
-                const thumbHtml = isVideo
-                    ? `<div class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center shrink-0 text-yellow-400"><i class="fa-solid fa-video text-xs"></i></div>`
-                    : `<img src="${src}" class="w-9 h-9 rounded-lg object-cover shrink-0" onerror="this.src='https://placehold.co/80x80/18181b/eab308?text=G'">`;
-
-                const card = document.createElement('div');
-                card.className = 'flex items-center justify-between gap-2 bg-zinc-950 border border-zinc-800 rounded-xl p-2';
-                card.innerHTML = `
-                    <div class="flex items-center gap-2 min-w-0">
-                        ${thumbHtml}
-                        <span class="text-xs text-zinc-300 truncate">${entry.caption}</span>
+                const div = document.createElement('div');
+                div.className = 'relative rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 h-24 group';
+                div.innerHTML = `
+                    ${isVideo
+                        ? `<video src="${src}" muted playsinline class="w-full h-full object-cover"></video>`
+                        : `<img src="${src}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/200x200/18181b/eab308?text=GADELA'">`
+                    }
+                    <div class="absolute inset-0 bg-black/55 flex items-center justify-between p-2">
+                        <span class="text-[11px] font-semibold text-white truncate pr-2">${isVideo ? '▶ ' : ''}${entry.caption || 'Look'}</span>
+                        <button type="button" onclick="removeShowcaseItem(decodeURIComponent('${encodedId}'))" class="bg-red-500/80 hover:bg-red-500 text-white w-7 h-7 rounded-lg flex items-center justify-center shrink-0 cursor-pointer">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
                     </div>
-                    <button type="button" onclick="removeShowcaseItem(decodeURIComponent('${encodedId}'))" class="text-zinc-400 hover:text-red-400 p-1.5 rounded-lg hover:bg-zinc-800 cursor-pointer shrink-0">
-                        <i class="fa-solid fa-trash-can text-xs"></i>
-                    </button>
                 `;
-                showcaseList.appendChild(card);
+                showcaseList.appendChild(div);
             });
         }
 
-        function buildExportPayload() {
+        function buildExportPayload(compactForPreview = false) {
+            if (!compactForPreview) {
+                return {
+                    ...storeData
+                };
+            }
+            const summarizeMedia = (val) => {
+                if (typeof val === 'string' && val.startsWith('data:') && val.length > 500) {
+                    const kb = Math.round((val.length * 0.75) / 1024);
+                    return `[Embedded Device Media ~${kb}KB — click Download gadela-catalog.json for full file]`;
+                }
+                return val;
+            };
+
+            const safeVideos = (storeData.welcomeVideos || []).map(summarizeMedia);
+            const safeCollections = {};
+            for (const cat of Object.keys(storeData.collections || {})) {
+                safeCollections[cat] = (storeData.collections[cat] || []).map(item => {
+                    const safeColorImages = {};
+                    for (const [col, slot] of Object.entries(item.colorImages || {})) {
+                        safeColorImages[col] = {
+                            front: summarizeMedia(slot?.front || ''),
+                            back: summarizeMedia(slot?.back || '')
+                        };
+                    }
+                    return {
+                        ...item,
+                        image: summarizeMedia(item.image),
+                        colorImages: safeColorImages
+                    };
+                });
+            }
+            const safeShowcase = (storeData.showcase || []).map(entry => ({
+                ...entry,
+                mediaUrl: summarizeMedia(entry.mediaUrl),
+                image: summarizeMedia(entry.image)
+            }));
+
             return {
-                ...storeData
+                logoUrl: summarizeMedia(storeData.logoUrl),
+                welcomeVideoUrl: summarizeMedia(storeData.welcomeVideoUrl),
+                welcomeVideos: safeVideos,
+                collections: safeCollections,
+                showcase: safeShowcase
             };
         }
 
         function updateJsonExportBox() {
             const box = document.getElementById('json-export-box');
             if (box) {
-                box.value = JSON.stringify(buildExportPayload(), null, 2);
+                box.value = JSON.stringify(buildExportPayload(true), null, 2);
             }
         }
 
         function exportCatalogJSON() {
-            const payload = JSON.stringify(buildExportPayload(), null, 2);
-            const box = document.getElementById('json-export-box');
-            if (box) box.value = payload;
+            const payload = JSON.stringify(buildExportPayload(false), null, 2);
             copyTextSafe(payload, 'Store JSON copied! Paste into gadela-catalog.json on GitHub.');
         }
 
         function downloadCatalogJSON() {
-            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(buildExportPayload(), null, 2));
+            const jsonText = JSON.stringify(buildExportPayload(false), null, 2);
+            const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.setAttribute('href', dataStr);
-            a.setAttribute('download', 'gadela-catalog.json');
+            a.href = url;
+            a.download = 'gadela-catalog.json';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
             showToast('Downloaded gadela-catalog.json!');
         }
 
