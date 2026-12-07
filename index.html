@@ -42,6 +42,7 @@
             }
         };
     </script>
+
     <!-- Light Mode Overrides & Smooth Theme Transitions -->
     <style>
         body, header, section, footer, input, textarea, select, button {
@@ -58,6 +59,7 @@
         }
         html.light-mode .bg-zinc-950,
         html.light-mode .bg-zinc-950\/70,
+        html.light-mode .bg-zinc-950\/80,
         html.light-mode .bg-zinc-950\/90,
         html.light-mode .bg-zinc-950\/50 { background-color: #f8fafc !important; }
         html.light-mode .bg-zinc-900,
@@ -138,10 +140,10 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 2. MODALS (QUICK-VIEW, RECEIPT, SHOWCASE, OWNER STUDIO)               -->
+    <!-- 2. MODALS (QUICK-VIEW, RECEIPT, LOOKBOOK LIGHTBOX, OWNER STUDIO)      -->
     <!-- ===================================================================== -->
 
-    <!-- 2A. Clothing Quick-View Modal with Live Garment Color Preview -->
+    <!-- 2A. Clothing Quick-View Modal with Per-Color Photo Preview -->
     <div id="product-view-modal" onclick="if(event.target===this) closeProductViewModal()" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto flex flex-col">
             <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-800 bg-zinc-900/90">
@@ -157,7 +159,10 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5">
                 <div id="pv-preview-frame" class="aspect-[4/5] rounded-xl overflow-hidden bg-black border border-zinc-800 flex items-center justify-center relative transition-colors duration-300">
                     <img id="pv-image" src="" alt="Product Preview" class="w-full h-full object-cover transition-all duration-300">
-                    <div id="pv-color-tint" class="absolute inset-0 pointer-events-none transition-all duration-300"></div>
+                    <div id="pv-empty-state" class="hidden flex-col items-center justify-center p-4 text-center">
+                        <i class="fa-regular fa-image text-zinc-700 text-3xl mb-2"></i>
+                        <span id="pv-empty-label" class="text-xs text-zinc-500 font-medium">Empty</span>
+                    </div>
                     <span id="pv-color-pill" class="absolute bottom-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 bg-black/80 border border-zinc-700/90 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white backdrop-blur-sm">
                         <span id="pv-color-dot" class="w-2.5 h-2.5 rounded-full inline-block bg-black border border-zinc-500"></span>
                         <span id="pv-color-pill-text">Black</span>
@@ -183,7 +188,7 @@
                     </div>
 
                     <div class="pt-2 space-y-2">
-                        <button type="button" onclick="confirmAddFromProductView()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs uppercase tracking-wider py-3.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg cursor-pointer">
+                        <button type="button" id="pv-add-btn" onclick="confirmAddFromProductView()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs uppercase tracking-wider py-3.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg cursor-pointer">
                             <i class="fa-solid fa-bag-shopping"></i>
                             <span data-i18n="pvAddBtn">Add Piece to Order</span>
                         </button>
@@ -247,13 +252,13 @@
         </div>
     </div>
 
-    <!-- 2C. Showcase Lightbox Modal -->
+    <!-- 2C. Lookbook Lightbox Modal -->
     <div id="showcase-review-modal" onclick="if(event.target===this) closeShowcaseReview()" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
         <div class="relative w-full max-w-3xl bg-zinc-950 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl flex flex-col">
             <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-800 bg-zinc-900/90">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="w-2 h-2 rounded-full bg-yellow-400 shrink-0"></span>
-                    <h3 id="review-modal-caption" class="text-sm sm:text-base font-bold text-white truncate">GADELA Showcase</h3>
+                    <h3 id="review-modal-caption" class="text-sm sm:text-base font-bold text-white truncate">GADELA LOOKBOOK</h3>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="navigateShowcaseReview(-1)" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 flex items-center justify-center cursor-pointer" title="Previous">
@@ -298,7 +303,7 @@
                 <div>
                     <h3 id="admin-lock-title" class="text-lg font-bold text-white">Owner Access Required</h3>
                     <p id="admin-lock-desc" class="text-xs text-zinc-400 mt-1 max-w-md mx-auto">
-                        Enter your Owner PIN to manage collections, update branding/showcase, scan receipts, or sync store data.
+                        Enter your Owner PIN to manage collections, update branding/lookbook, scan receipts, or sync store data.
                     </p>
                 </div>
                 <div class="max-w-xs mx-auto space-y-3">
@@ -322,7 +327,7 @@
                         1. Manage Collections
                     </button>
                     <button type="button" onclick="switchAdminTab('branding')" id="admintab-branding" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">
-                        2. Logo & Showcase
+                        2. Logo & Lookbook
                     </button>
                     <button type="button" onclick="switchAdminTab('scanner')" id="admintab-scanner" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">
                         3. Receipt Scanner & Pay
@@ -339,7 +344,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-[11px] text-zinc-400 uppercase mb-1">Category</label>
-                                <select id="new-item-category" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                                <select id="new-item-category" onchange="renderAdminColorUploadSlots()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
                                     <option value="T-Shirt">T-Shirt</option>
                                     <option value="Hoodie">Hoodie</option>
                                     <option value="Pants">Pants</option>
@@ -359,13 +364,24 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                             <div>
-                                <label class="block text-[11px] text-zinc-400 uppercase mb-1">Image URL (Best for GitHub/Public)</label>
-                                <input type="url" id="new-item-url" placeholder="https://... (Paste image link)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                                <label class="block text-[11px] text-zinc-400 uppercase mb-1">Default Image URL (Optional Fallback)</label>
+                                <input type="url" id="new-item-url" placeholder="https://... (Optional default link)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
                             </div>
                             <div>
-                                <label class="block text-[11px] text-zinc-400 uppercase mb-1">Or Upload Photo from Phone/PC</label>
+                                <label class="block text-[11px] text-zinc-400 uppercase mb-1">Or Default Photo from Phone/PC</label>
                                 <input type="file" id="new-item-file" accept="image/*" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer">
                             </div>
+                        </div>
+
+                        <!-- Per-Color Photo Uploads for this Cloth -->
+                        <div class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-yellow-400">
+                                    Upload Each Cloth Color Photo
+                                </span>
+                                <span class="text-[10px] text-zinc-500">Unuploaded colors stay empty</span>
+                            </div>
+                            <div id="admin-color-upload-slots" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                         </div>
 
                         <button type="button" onclick="addCollectionItem()" class="bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-xl transition-all cursor-pointer">
@@ -382,7 +398,7 @@
                     </div>
                 </div>
 
-                <!-- Tab 2: Logo & Showcase -->
+                <!-- Tab 2: Logo, Welcome Video & Lookbook -->
                 <div id="admin-panel-branding" class="hidden space-y-5">
                     <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
                         <h4 class="text-sm font-bold text-white uppercase tracking-wider">Update GADELA Brand Logo (Header & Receipts)</h4>
@@ -396,7 +412,7 @@
                                 <input type="file" id="admin-logo-file" accept="image/*" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer">
                             </div>
                         </div>
-                        <div class="flex gap-2">
+                        <div class="flex flex-wrap gap-2">
                             <button type="button" onclick="saveBrandLogo()" class="bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl cursor-pointer">
                                 Save Logo
                             </button>
@@ -407,7 +423,30 @@
                     </div>
 
                     <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
-                        <h4 class="text-sm font-bold text-white uppercase tracking-wider">Add Photo or Video to GADELA SHOWCASE</h4>
+                        <h4 class="text-sm font-bold text-white uppercase tracking-wider">WELCOME TO GADELA STORE Video (Between Header & Collections)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 uppercase mb-1">Video URL (.mp4 / .webm)</label>
+                                <input type="url" id="admin-welcome-video-url" placeholder="https://... (Video link)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 uppercase mb-1">Or Upload Video from Phone/PC</label>
+                                <input type="file" id="admin-welcome-video-file" accept="video/*" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer">
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-zinc-500">Shown between the GADELA header and Collections under WELCOME TO GADELA STORE. Clips under 12MB can be uploaded directly or linked via URL.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="saveWelcomeVideo()" class="bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl cursor-pointer">
+                                Save Video
+                            </button>
+                            <button type="button" onclick="clearWelcomeVideo()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
+                                Clear Video
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
+                        <h4 class="text-sm font-bold text-white uppercase tracking-wider">Add Photo or Video to GADELA LOOKBOOK</h4>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-[11px] text-zinc-400 uppercase mb-1">Caption / Name</label>
@@ -424,7 +463,7 @@
                         </div>
                         <p class="text-[11px] text-zinc-500">Tip: Short videos (under 8MB) can be uploaded directly from your phone/PC, or paste any hosted .mp4 video URL for GitHub live sync.</p>
                         <button type="button" onclick="addShowcaseItem()" class="bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl cursor-pointer">
-                            <i class="fa-solid fa-plus mr-1.5"></i> Add Media to Showcase
+                            <i class="fa-solid fa-plus mr-1.5"></i> Add Media to Lookbook
                         </button>
                         <div id="admin-showcase-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2"></div>
                     </div>
@@ -561,7 +600,7 @@
     <!-- ===================================================================== -->
     <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow">
 
-        <!-- 3A. Top Brand Header & Language Switcher -->
+        <!-- 3A. Top Brand Header, Theme Switcher & Language Switcher -->
         <header class="grid grid-cols-1 lg:grid-cols-12 gap-4 border border-zinc-800 bg-brand-card rounded-2xl p-4 sm:p-6 mb-6 shadow-xl">
             <div class="lg:col-span-3 flex items-center justify-center">
                 <div id="logo-slot" class="w-full h-28 sm:h-32 border border-red-900/50 rounded-xl flex flex-col items-center justify-center text-center p-2 transition-colors relative overflow-hidden group bg-black">
@@ -595,6 +634,7 @@
                         </button>
                     </div>
 
+                    <!-- EN / FR Language Switcher -->
                     <div class="inline-flex items-center gap-1 bg-zinc-950/90 border border-zinc-800 p-1 rounded-full text-[11px]" role="group" aria-label="Language Switcher">
                         <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 rounded-full font-bold transition-colors bg-yellow-400 text-black cursor-pointer">
                             EN
@@ -607,10 +647,32 @@
             </div>
         </header>
 
+        <!-- 3A-2. WELCOME TO GADELA STORE Video Section Between Header & Collections -->
+        <section id="welcome-video-section" class="border border-zinc-800 bg-brand-card rounded-2xl p-4 sm:p-5 mb-6 shadow-xl">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5 mb-3">
+                <h2 data-i18n="welcomeVideoHeading" class="font-display text-sm sm:text-base font-bold tracking-wider text-white uppercase flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                    <span>WELCOME TO GADELA STORE</span>
+                </h2>
+                <span id="welcome-video-status-badge" data-i18n="emptyLabel" class="text-[11px] uppercase tracking-wider text-zinc-500 border border-zinc-800 px-2.5 py-0.5 rounded-lg">
+                    Empty
+                </span>
+            </div>
+            <div class="w-full h-28 sm:h-32 bg-zinc-950/80 border border-zinc-800/90 rounded-xl flex items-center justify-center overflow-hidden relative">
+                <video id="welcome-video-player" src="" controls playsinline loop preload="metadata" class="hidden w-full h-full object-contain bg-black"></video>
+                <div id="welcome-video-placeholder" class="flex flex-col items-center justify-center p-3 text-center">
+                    <i class="fa-solid fa-clapperboard text-zinc-600 text-xl mb-1"></i>
+                    <p data-i18n="welcomeVideoPlaceholder" class="text-xs font-medium text-zinc-400">
+                        Clothing showcase video slot — upload or paste a video link in Owner Studio.
+                    </p>
+                </div>
+            </div>
+        </section>
+
         <!-- 3B. Main Two-Column Storefront Content -->
         <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-            <!-- Left Column: Collections, Direct WhatsApp DM, Showcase -->
+            <!-- Left Column: Collections, Direct WhatsApp DM, Lookbook -->
             <div class="lg:col-span-7 flex flex-col gap-6">
 
                 <!-- Home / Multi-Select Collections -->
@@ -747,12 +809,12 @@
                     </div>
                 </section>
 
-                <!-- GADELA Showcase -->
+                <!-- GADELA LOOKBOOK -->
                 <section class="border border-zinc-800 bg-brand-card rounded-2xl p-5 sm:p-6 shadow-lg flex-grow flex flex-col">
                     <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-4">
                         <div>
                             <h2 data-i18n="showcaseHeading" class="font-display text-lg sm:text-xl font-bold tracking-wider text-white uppercase">
-                                GADELA SHOWCASE
+                                GADELA LOOKBOOK
                             </h2>
                             <p data-i18n="showcaseSubtitle" class="text-xs text-zinc-400 mt-0.5">Tap any photo or video to view & review in full screen.</p>
                         </div>
@@ -1216,6 +1278,7 @@
 
         const defaultStoreData = {
             logoUrl: DEFAULT_GADELA_RED_BLACK_LOGO,
+            welcomeVideoUrl: '',
             collections: {
                 'T-Shirt': [],
                 'Hoodie': [],
@@ -1326,6 +1389,8 @@
                 themeLight: 'Light',
                 brandTagline: 'MONEY HUNTER',
                 brandQuote: '“We hunt money every day. That is why you need <span class="text-white font-bold not-italic">GADELA</span> in your life.”',
+                welcomeVideoHeading: 'WELCOME TO GADELA STORE',
+                welcomeVideoPlaceholder: 'Clothing showcase video slot — upload or paste a video link in Owner Studio.',
                 collectionsHeading: 'Home — Collections',
                 collectionsSubtitle: 'Pick your color & size, then tap any design to view it before adding one or multiple pieces to your bag.',
                 selectedCategoryLabel: 'Selected Category',
@@ -1339,7 +1404,7 @@
                 estimatedTotalLabel: 'Estimated Total',
                 contactHeading: 'Contact — Direct WhatsApp DM',
                 contactSubtitle: "Tap either number to open that number's WhatsApp DM directly.",
-                showcaseHeading: 'GADELA SHOWCASE',
+                showcaseHeading: 'GADELA LOOKBOOK',
                 showcaseSubtitle: 'Tap any photo or video to view & review in full screen.',
                 paymentModeHeading: 'Payment Mode',
                 paymentModeSubtitle: 'Fill in your delivery details below to generate your black & red GADELA Order Receipt image for WhatsApp DM.',
@@ -1404,6 +1469,8 @@
                 themeLight: 'Clair',
                 brandTagline: 'CHASSEUR D’ARGENT',
                 brandQuote: '« Nous chassons l’argent chaque jour. C’est pourquoi vous avez besoin de <span class="text-white font-bold not-italic">GADELA</span> dans votre vie. »',
+                welcomeVideoHeading: 'WELCOME TO GADELA STORE',
+                welcomeVideoPlaceholder: 'Emplacement vidéo — importez ou collez un lien vidéo dans le Studio Propriétaire.',
                 collectionsHeading: 'Accueil — Collections',
                 collectionsSubtitle: 'Choisissez votre couleur et taille, puis appuyez sur un modèle pour le voir avant de l’ajouter au panier.',
                 selectedCategoryLabel: 'Catégorie Sélectionnée',
@@ -1417,7 +1484,7 @@
                 estimatedTotalLabel: 'Total Estimé',
                 contactHeading: 'Contact — WhatsApp Direct',
                 contactSubtitle: 'Appuyez sur un numéro pour ouvrir directement la discussion WhatsApp.',
-                showcaseHeading: 'VITRINE GADELA',
+                showcaseHeading: 'GADELA LOOKBOOK',
                 showcaseSubtitle: 'Appuyez sur une photo ou vidéo pour la voir en plein écran.',
                 paymentModeHeading: 'Mode de Paiement',
                 paymentModeSubtitle: 'Remplissez vos informations de livraison ci-dessous pour générer votre reçu image GADELA noir & rouge pour WhatsApp.',
@@ -1536,6 +1603,7 @@
                 if (tabEl) tabEl.textContent = translateCategory(cat);
             });
 
+            renderWelcomeVideo();
             selectCategory(state.category);
             renderSelectedItemsBag();
             renderShowcase();
@@ -1572,42 +1640,6 @@
                 showToast('Please manually select and copy the text.');
             }
             document.body.removeChild(helper);
-        }
-
-        // --- Garment Color Preview Helpers ---
-        function getSelectedColorMeta(category, colorName) {
-            const list = catalogConfig[category]?.colors || [];
-            return list.find(c => c.name === colorName) || { name: colorName, hex: '#09090b', border: '#3f3f46' };
-        }
-
-        function getColorPreviewVisuals(colorName) {
-            switch (colorName) {
-                case 'White':
-                    return {
-                        backdropBg: '#e4e4e7',
-                        imgFilter: 'brightness(1.12) contrast(0.96)',
-                        tintCss: 'background: rgba(255, 255, 255, 0.18); mix-blend-mode: screen;'
-                    };
-                case 'Pink':
-                    return {
-                        backdropBg: '#500724',
-                        imgFilter: 'saturate(1.15)',
-                        tintCss: 'background: rgba(244, 114, 182, 0.34); mix-blend-mode: color;'
-                    };
-                case 'Red':
-                    return {
-                        backdropBg: '#450a0a',
-                        imgFilter: 'saturate(1.2)',
-                        tintCss: 'background: rgba(239, 68, 68, 0.36); mix-blend-mode: color;'
-                    };
-                case 'Black':
-                default:
-                    return {
-                        backdropBg: '#09090b',
-                        imgFilter: 'none',
-                        tintCss: 'background: transparent;'
-                    };
-            }
         }
 
         async function fetchWithTimeout(url, options = {}, timeoutMs = 4000) {
@@ -1674,6 +1706,30 @@
             if (dmBtnLabel) dmBtnLabel.textContent = `Open DM (+${cleanDigits})`;
         }
 
+        // --- Garment Color Helpers (Strict Per-Color Slots) ---
+        function getSelectedColorMeta(category, colorName) {
+            const list = catalogConfig[category]?.colors || [];
+            return list.find(c => c.name === colorName) || { name: colorName, hex: '#09090b', border: '#3f3f46' };
+        }
+
+        function resolveItemImageForColor(item, colorName) {
+            if (!item) return '';
+            const colorMap = item.colorImages && typeof item.colorImages === 'object' ? item.colorImages : {};
+            if (Object.keys(colorMap).length > 0) {
+                return colorMap[colorName] || '';
+            }
+            return item.image || '';
+        }
+
+        function hasExactColorPhoto(item, colorName) {
+            if (!item) return false;
+            const colorMap = item.colorImages && typeof item.colorImages === 'object' ? item.colorImages : {};
+            if (Object.keys(colorMap).length > 0) {
+                return Boolean(colorMap[colorName]);
+            }
+            return Boolean(item.image);
+        }
+
         // --- Catalog, Quick-View & Bag Management ---
         function buildItemKey(category, designTitle, color, size) {
             return `${category}|${designTitle || ''}|${color}|${size}`;
@@ -1682,20 +1738,45 @@
         let activeProductViewItem = null;
 
         function applyProductViewColorPreview() {
-            const frameEl = document.getElementById('pv-preview-frame');
             const imgEl = document.getElementById('pv-image');
-            const tintEl = document.getElementById('pv-color-tint');
+            const emptyStateEl = document.getElementById('pv-empty-state');
+            const emptyLabelEl = document.getElementById('pv-empty-label');
+            const addBtnEl = document.getElementById('pv-add-btn');
             const dotEl = document.getElementById('pv-color-dot');
             const textEl = document.getElementById('pv-color-pill-text');
-            if (!frameEl || !imgEl || !tintEl) return;
+            if (!imgEl) return;
+
+            const hasDedicated = hasExactColorPhoto(activeProductViewItem, state.color);
+            const resolvedSrc = resolveItemImageForColor(activeProductViewItem, state.color);
+
+            if (hasDedicated && resolvedSrc) {
+                imgEl.src = resolvedSrc;
+                imgEl.classList.remove('hidden');
+                if (emptyStateEl) {
+                    emptyStateEl.classList.add('hidden');
+                    emptyStateEl.classList.remove('flex');
+                }
+                if (addBtnEl) {
+                    addBtnEl.disabled = false;
+                    addBtnEl.classList.remove('opacity-40', 'pointer-events-none');
+                }
+            } else {
+                imgEl.removeAttribute('src');
+                imgEl.classList.add('hidden');
+                if (emptyStateEl) {
+                    emptyStateEl.classList.remove('hidden');
+                    emptyStateEl.classList.add('flex');
+                }
+                if (emptyLabelEl) {
+                    emptyLabelEl.textContent = `${translateColor(state.color)} — ${t('emptyLabel')}`;
+                }
+                if (addBtnEl) {
+                    addBtnEl.disabled = true;
+                    addBtnEl.classList.add('opacity-40', 'pointer-events-none');
+                }
+            }
 
             const colorMeta = getSelectedColorMeta(state.category, state.color);
-            const visuals = getColorPreviewVisuals(state.color);
-
-            frameEl.style.backgroundColor = visuals.backdropBg;
-            imgEl.style.filter = visuals.imgFilter;
-            tintEl.style.cssText = visuals.tintCss;
-
             if (dotEl) {
                 dotEl.style.backgroundColor = colorMeta.hex;
                 dotEl.style.borderColor = colorMeta.border;
@@ -1706,6 +1787,7 @@
         }
 
         function openProductViewModal(item) {
+            if (!hasExactColorPhoto(item, state.color)) return;
             activeProductViewItem = item;
             const modal = document.getElementById('product-view-modal');
             const imgEl = document.getElementById('pv-image');
@@ -1714,7 +1796,7 @@
             const catBadge = document.getElementById('pv-category-badge');
 
             catBadge.textContent = translateCategory(state.category);
-            imgEl.src = item.image;
+            imgEl.src = resolveItemImageForColor(item, state.color);
             imgEl.onerror = () => {
                 imgEl.src = 'https://placehold.co/400x500/18181b/eab308?text=GADELA';
             };
@@ -1791,7 +1873,7 @@
         }
 
         function confirmAddFromProductView() {
-            if (!activeProductViewItem) return;
+            if (!activeProductViewItem || !hasExactColorPhoto(activeProductViewItem, state.color)) return;
             const item = activeProductViewItem;
             const key = buildItemKey(state.category, item.title, state.color, state.size);
             const existing = state.selectedItems.find(entry => entry.key === key);
@@ -1972,6 +2054,7 @@
                     const parsed = JSON.parse(savedLocal);
                     storeData = {
                         logoUrl: parsed.logoUrl || DEFAULT_GADELA_RED_BLACK_LOGO,
+                        welcomeVideoUrl: parsed.welcomeVideoUrl || '',
                         collections: {
                             'T-Shirt': parsed.collections?.['T-Shirt'] || [],
                             'Hoodie': parsed.collections?.['Hoodie'] || [],
@@ -1993,6 +2076,7 @@
                     if (remoteData && remoteData.collections) {
                         storeData = {
                             logoUrl: remoteData.logoUrl || storeData.logoUrl || DEFAULT_GADELA_RED_BLACK_LOGO,
+                            welcomeVideoUrl: remoteData.welcomeVideoUrl !== undefined ? remoteData.welcomeVideoUrl : (storeData.welcomeVideoUrl || ''),
                             collections: {
                                 'T-Shirt': remoteData.collections['T-Shirt'] || [],
                                 'Hoodie': remoteData.collections['Hoodie'] || [],
@@ -2009,6 +2093,7 @@
             }
 
             renderLogo();
+            renderWelcomeVideo();
             renderShowcase();
             renderSelectedItemsBag();
             selectCategory(state.category);
@@ -2018,9 +2103,10 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(storeData));
             } catch (e) {
-                showToast('Storage full! Try using image/video URLs instead of large files.');
+                showToast('Storage full! Try using a video URL instead of a large file.');
             }
             renderLogo();
+            renderWelcomeVideo();
             renderDesignSlots();
             renderShowcase();
             renderAdminLists();
@@ -2033,13 +2119,47 @@
             }
         }
 
+        function renderWelcomeVideo() {
+            const section = document.getElementById('welcome-video-section');
+            const player = document.getElementById('welcome-video-player');
+            const placeholder = document.getElementById('welcome-video-placeholder');
+            const badge = document.getElementById('welcome-video-status-badge');
+            if (!section || !player) return;
+
+            section.classList.remove('hidden');
+            const videoSrc = (storeData.welcomeVideoUrl || '').trim();
+            if (videoSrc) {
+                if (player.getAttribute('src') !== videoSrc) {
+                    player.src = videoSrc;
+                    player.load();
+                }
+                player.classList.remove('hidden');
+                if (placeholder) placeholder.classList.add('hidden');
+                if (badge) {
+                    badge.textContent = state.lang === 'fr' ? 'Vidéo Active' : 'Live Video';
+                    badge.classList.remove('text-zinc-500', 'border-zinc-800');
+                    badge.classList.add('text-yellow-400', 'border-yellow-400/40');
+                }
+            } else {
+                player.pause();
+                player.removeAttribute('src');
+                player.load();
+                player.classList.add('hidden');
+                if (placeholder) placeholder.classList.remove('hidden');
+                if (badge) {
+                    badge.textContent = t('emptyLabel');
+                    badge.classList.remove('text-yellow-400', 'border-yellow-400/40');
+                    badge.classList.add('text-zinc-500', 'border-zinc-800');
+                }
+            }
+        }
+
         function renderDesignSlots() {
             const grid = document.getElementById('design-slots-grid');
             const statusBadge = document.getElementById('collection-status-badge');
             const slotHelper = document.getElementById('design-slot-helper');
             const items = storeData.collections[state.category] || [];
             const colorMeta = getSelectedColorMeta(state.category, state.color);
-            const colorVisuals = getColorPreviewVisuals(state.color);
 
             grid.innerHTML = '';
 
@@ -2065,20 +2185,36 @@
                     entry => entry.category === state.category && entry.designTitle === item.title
                 );
                 const totalSelectedForDesign = matchingEntries.reduce((sum, entry) => sum + entry.qty, 0);
+                const itemSrc = resolveItemImageForColor(item, state.color);
+                const itemHasDedicatedColor = hasExactColorPhoto(item, state.color);
+
+                if (!itemHasDedicatedColor || !itemSrc) {
+                    const emptyColorCard = document.createElement('div');
+                    emptyColorCard.className = 'aspect-[4/5] rounded-xl border-2 border-dashed border-zinc-800 bg-zinc-900/40 relative flex flex-col items-center justify-center p-3 text-center';
+                    emptyColorCard.innerHTML = `
+                        <span class="absolute top-2 left-2 inline-flex items-center gap-1 bg-black/75 border border-zinc-700/80 px-2 py-0.5 rounded-full text-[10px] font-semibold text-zinc-300">
+                            <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${colorMeta.hex}; border: 1px solid ${colorMeta.border};"></span>
+                            <span>${translateColor(state.color)}</span>
+                        </span>
+                        <i class="fa-regular fa-image text-zinc-700 text-xl mb-1.5"></i>
+                        <span class="text-[11px] text-zinc-400 font-semibold leading-tight truncate max-w-full">${item.title}</span>
+                        <span class="text-[10px] text-zinc-600 mt-0.5">${t('emptyLabel')}</span>
+                    `;
+                    grid.appendChild(emptyColorCard);
+                    return;
+                }
 
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.onclick = () => openProductViewModal(item);
-                card.style.backgroundColor = colorVisuals.backdropBg;
-                card.className = `aspect-[4/5] rounded-xl border-2 overflow-hidden relative group flex flex-col justify-end text-left transition-all duration-300 cursor-pointer ${
+                card.className = `aspect-[4/5] rounded-xl border-2 overflow-hidden bg-zinc-950 relative group flex flex-col justify-end text-left transition-all duration-300 cursor-pointer ${
                     totalSelectedForDesign > 0
                         ? 'border-yellow-400 ring-2 ring-yellow-400/30'
                         : 'border-zinc-800 hover:border-zinc-600'
                 }`;
 
                 card.innerHTML = `
-                    <img src="${item.image}" alt="${item.title}" style="filter: ${colorVisuals.imgFilter};" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-300" onerror="this.src='https://placehold.co/400x500/18181b/eab308?text=GADELA'">
-                    <div class="absolute inset-0 pointer-events-none transition-all duration-300" style="${colorVisuals.tintCss}"></div>
+                    <img src="${itemSrc}" alt="${item.title}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-300" onerror="this.src='https://placehold.co/400x500/18181b/eab308?text=GADELA'">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
                     <span class="absolute top-2 left-2 z-10 inline-flex items-center gap-1 bg-black/75 border border-zinc-700/80 px-2 py-0.5 rounded-full text-[10px] font-semibold text-zinc-100 backdrop-blur-sm">
                         <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${colorMeta.hex}; border: 1px solid ${colorMeta.border};"></span>
@@ -2108,7 +2244,7 @@
             }
         }
 
-        // --- Showcase ---
+        // --- GADELA LOOKBOOK ---
         function isVideoEntry(entry) {
             if (!entry) return false;
             if (entry.mediaType === 'video') return true;
@@ -2136,7 +2272,7 @@
             if (isVideoEntry(entry)) {
                 mediaContainer.innerHTML = `<video src="${src}" controls autoplay playsinline class="max-h-[75vh] w-full object-contain bg-black"></video>`;
             } else {
-                mediaContainer.innerHTML = `<img src="${src}" alt="${entry.caption || 'GADELA Showcase'}" class="max-h-[75vh] w-full object-contain bg-black" onerror="this.src='https://placehold.co/800x800/18181b/eab308?text=GADELA'">`;
+                mediaContainer.innerHTML = `<img src="${src}" alt="${entry.caption || 'GADELA LOOKBOOK'}" class="max-h-[75vh] w-full object-contain bg-black" onerror="this.src='https://placehold.co/800x800/18181b/eab308?text=GADELA'">`;
             }
 
             modal.classList.remove('hidden');
@@ -2183,7 +2319,7 @@
                        <span class="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-black/75 border border-yellow-400/60 text-yellow-400 flex items-center justify-center shadow-lg">
                            <i class="fa-solid fa-play text-xs ml-0.5"></i>
                        </span>`
-                    : `<img src="${src}" alt="${entry.caption || 'GADELA Showcase'}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/400x400/18181b/eab308?text=GADELA'">
+                    : `<img src="${src}" alt="${entry.caption || 'GADELA LOOKBOOK'}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/400x400/18181b/eab308?text=GADELA'">
                        <span class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-black/65 text-white/90 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                            <i class="fa-solid fa-expand text-[11px]"></i>
                        </span>`;
@@ -2206,7 +2342,7 @@
                 div.className = 'min-h-[160px] rounded-xl border-2 border-dashed border-zinc-800 bg-zinc-950/50 flex flex-col items-center justify-center p-4 text-center';
                 div.innerHTML = `
                     <i class="fa-solid fa-film text-zinc-700 text-2xl mb-2"></i>
-                    <span class="text-xs text-zinc-500 font-medium">Showcase ${num}</span>
+                    <span class="text-xs text-zinc-500 font-medium">Lookbook ${num}</span>
                     <span class="text-[10px] text-zinc-600 mt-0.5">Photo or Video Slot</span>
                 `;
                 grid.appendChild(div);
@@ -3416,7 +3552,7 @@
                 if (btnEl) btnEl.textContent = 'Set PIN & Unlock Studio';
             } else {
                 if (titleEl) titleEl.textContent = 'Owner Access Required';
-                if (descEl) descEl.textContent = 'Enter your private Owner PIN to manage collections, update branding/showcase, scan receipts, or sync store data.';
+                if (descEl) descEl.textContent = 'Enter your private Owner PIN to manage collections, update branding/lookbook, scan receipts, or sync store data.';
                 if (pinInput) pinInput.placeholder = 'Enter your Owner PIN';
                 if (confirmInput) confirmInput.classList.add('hidden');
                 if (btnEl) btnEl.textContent = 'Unlock Studio';
@@ -3544,15 +3680,77 @@
 
         function readVideoDataUrl(file) {
             return new Promise((resolve, reject) => {
-                const maxBytes = 8 * 1024 * 1024;
+                const maxBytes = 12 * 1024 * 1024;
                 if (file.size > maxBytes) {
-                    reject(new Error('Video file is larger than 8MB. Please use a shorter clip or paste a hosted .mp4 URL.'));
+                    reject(new Error('Video file is larger than 12MB. Please use a shorter clip or paste a hosted video URL.'));
                     return;
                 }
                 const reader = new FileReader();
                 reader.onload = (e) => resolve(e.target.result);
                 reader.onerror = () => reject(new Error('Could not read video file.'));
                 reader.readAsDataURL(file);
+            });
+        }
+
+        async function saveWelcomeVideo() {
+            const urlInput = document.getElementById('admin-welcome-video-url');
+            const fileInput = document.getElementById('admin-welcome-video-file');
+            const rawUrl = (urlInput?.value || '').trim();
+            const file = fileInput?.files?.[0];
+
+            try {
+                let finalVideo = rawUrl;
+                if (!finalVideo && file) {
+                    finalVideo = await readVideoDataUrl(file);
+                }
+                if (!finalVideo) {
+                    showToast('Paste a video link or choose a video file first.');
+                    return;
+                }
+                storeData.welcomeVideoUrl = finalVideo;
+                if (urlInput) urlInput.value = '';
+                if (fileInput) fileInput.value = '';
+                saveStoreLocally();
+                showToast('WELCOME TO GADELA STORE video saved!');
+            } catch (err) {
+                showToast(err?.message || 'Could not save video.');
+            }
+        }
+
+        function clearWelcomeVideo() {
+            storeData.welcomeVideoUrl = '';
+            const urlInput = document.getElementById('admin-welcome-video-url');
+            const fileInput = document.getElementById('admin-welcome-video-file');
+            if (urlInput) urlInput.value = '';
+            if (fileInput) fileInput.value = '';
+            saveStoreLocally();
+            showToast('Cleared WELCOME TO GADELA STORE video.');
+        }
+
+        function renderAdminColorUploadSlots() {
+            const catEl = document.getElementById('new-item-category');
+            const container = document.getElementById('admin-color-upload-slots');
+            if (!catEl || !container) return;
+
+            const category = catEl.value || 'T-Shirt';
+            const colors = catalogConfig[category]?.colors || [];
+            container.innerHTML = '';
+
+            colors.forEach(c => {
+                const safeId = c.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+                const box = document.createElement('div');
+                box.className = 'bg-zinc-900/90 border border-zinc-800 rounded-lg p-2.5 space-y-1.5';
+                box.innerHTML = `
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full inline-block shrink-0" style="background-color: ${c.hex}; border: 1px solid ${c.border};"></span>
+                        <span class="text-[11px] font-bold text-white">${c.name} Photo</span>
+                    </div>
+                    <input type="url" id="color-url-${safeId}" placeholder="${c.name} image URL"
+                           class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-2.5 py-1.5 text-[11px] text-white outline-none">
+                    <input type="file" id="color-file-${safeId}" accept="image/*"
+                           class="w-full text-[10px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer">
+                `;
+                container.appendChild(box);
             });
         }
 
@@ -3564,13 +3762,31 @@
             const fileInput = document.getElementById('new-item-file');
 
             try {
+                const colorImages = {};
+                const colors = catalogConfig[category]?.colors || [];
+
+                for (const c of colors) {
+                    const safeId = c.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+                    const cUrl = (document.getElementById(`color-url-${safeId}`)?.value || '').trim();
+                    const cFile = document.getElementById(`color-file-${safeId}`)?.files?.[0];
+
+                    if (cUrl) {
+                        colorImages[c.name] = cUrl;
+                    } else if (cFile) {
+                        colorImages[c.name] = await readCompressedImage(cFile);
+                    }
+                }
+
                 let finalImage = urlInput;
                 if (!finalImage && fileInput.files && fileInput.files[0]) {
                     finalImage = await readCompressedImage(fileInput.files[0]);
                 }
+                if (!finalImage) {
+                    finalImage = Object.values(colorImages).find(Boolean) || '';
+                }
 
                 if (!finalImage) {
-                    showToast('Please paste an image URL or choose a photo file first.');
+                    showToast('Please upload at least one cloth color photo or paste an image link.');
                     return;
                 }
 
@@ -3578,13 +3794,15 @@
                     id: Date.now(),
                     title,
                     price,
-                    image: finalImage
+                    image: finalImage,
+                    colorImages
                 });
 
                 document.getElementById('new-item-title').value = '';
                 document.getElementById('new-item-price').value = '';
                 document.getElementById('new-item-url').value = '';
                 fileInput.value = '';
+                renderAdminColorUploadSlots();
 
                 saveStoreLocally();
                 selectCategory(category);
@@ -3654,7 +3872,7 @@
                 }
 
                 if (!finalMedia) {
-                    showToast('Enter a photo/video URL or choose a file for Showcase.');
+                    showToast('Enter a photo/video URL or choose a file for Lookbook.');
                     return;
                 }
 
@@ -3670,34 +3888,38 @@
                 document.getElementById('new-showcase-url').value = '';
                 fileInput.value = '';
                 saveStoreLocally();
-                showToast(`${mediaType === 'video' ? 'Video' : 'Photo'} added to GADELA Showcase!`);
+                showToast(`${mediaType === 'video' ? 'Video' : 'Photo'} added to GADELA LOOKBOOK!`);
             } catch (err) {
-                showToast(err?.message || 'Could not process showcase media.');
+                showToast(err?.message || 'Could not process lookbook media.');
             }
         }
 
         function removeShowcaseItem(id) {
             storeData.showcase = storeData.showcase.filter(item => item.id !== id);
             saveStoreLocally();
-            showToast('Showcase item removed.');
+            showToast('Lookbook item removed.');
         }
 
         function renderAdminLists() {
+            renderAdminColorUploadSlots();
             const itemsList = document.getElementById('admin-items-list');
             itemsList.innerHTML = '';
 
             let hasAny = false;
-            Object.keys(storeData.collections).forEach(cat => {
+            for (const cat of Object.keys(storeData.collections)) {
                 storeData.collections[cat].forEach(item => {
                     hasAny = true;
+                    const thumbSrc = resolveItemImageForColor(item, 'Black') || item.image || Object.values(item.colorImages || {}).find(Boolean) || '';
+                    const colorKeys = Object.keys(item.colorImages || {});
+                    const colorInfo = colorKeys.length > 0 ? ` • Colors: ${colorKeys.join(', ')}` : '';
                     const row = document.createElement('div');
                     row.className = 'flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-2.5';
                     row.innerHTML = `
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <img src="${item.image}" class="w-10 h-10 rounded-lg object-cover bg-zinc-950 shrink-0" onerror="this.src='https://placehold.co/80x80/18181b/eab308?text=G'">
+                            <img src="${thumbSrc}" class="w-10 h-10 rounded-lg object-cover bg-zinc-950 shrink-0" onerror="this.src='https://placehold.co/80x80/18181b/eab308?text=G'">
                             <div class="min-w-0">
                                 <p class="text-xs font-bold text-white truncate">${item.title}</p>
-                                <p class="text-[11px] text-zinc-400">${translateCategory(cat)} ${item.price ? '• ' + item.price : ''}</p>
+                                <p class="text-[11px] text-zinc-400 truncate">${translateCategory(cat)} ${item.price ? '• ' + item.price : ''}${colorInfo}</p>
                             </div>
                         </div>
                         <button type="button" onclick="removeCollectionItem('${cat}', ${item.id})" class="text-zinc-500 hover:text-red-400 p-2 cursor-pointer" title="Delete">
@@ -3706,7 +3928,7 @@
                     `;
                     itemsList.appendChild(row);
                 });
-            });
+            }
 
             if (!hasAny) {
                 itemsList.innerHTML = '<p class="text-xs text-zinc-500 col-span-2 py-3 text-center">No designs uploaded yet. Use the form above to add your first item.</p>';
