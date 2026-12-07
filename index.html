@@ -405,9 +405,14 @@
                     </div>
 
                     <div>
-                        <div class="flex items-center justify-between mb-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Current Uploaded Designs</h4>
-                            <span class="text-[11px] text-zinc-500">Click trash icon to remove</span>
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="clearAllCollectionItems()" class="text-[11px] font-bold text-red-400 hover:text-red-300 underline cursor-pointer">
+                                    Delete All Designs
+                                </button>
+                                <span class="text-[11px] text-zinc-500">Click trash icon to remove</span>
+                            </div>
                         </div>
                         <div id="admin-items-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1"></div>
                     </div>
@@ -2188,10 +2193,12 @@
 
         // --- Store Persistence & Rendering ---
         async function initializeStoreData() {
+            let hasLocalData = false;
             try {
                 const savedLocal = localStorage.getItem(STORAGE_KEY);
                 if (savedLocal) {
                     const parsed = JSON.parse(savedLocal);
+                    hasLocalData = true;
                     const normalizedVideos = normalizeWelcomeVideosArray(parsed);
                     storeData = {
                         logoUrl: parsed.logoUrl || DEFAULT_GADELA_RED_BLACK_LOGO,
@@ -2211,29 +2218,31 @@
                 console.warn('Local storage read fallback');
             }
 
-            try {
-                const res = await fetchWithTimeout(`${REMOTE_CATALOG_FILE}?t=${Date.now()}`, {}, 3500);
-                if (res && res.ok) {
-                    const remoteData = await res.json();
-                    if (remoteData && remoteData.collections) {
-                        const remoteVideos = normalizeWelcomeVideosArray(remoteData);
-                        storeData = {
-                            logoUrl: remoteData.logoUrl || storeData.logoUrl || DEFAULT_GADELA_RED_BLACK_LOGO,
-                            welcomeVideos: remoteVideos.some(Boolean) ? remoteVideos : storeData.welcomeVideos,
-                            welcomeVideoUrl: (remoteVideos.some(Boolean) ? remoteVideos : storeData.welcomeVideos)[0] || '',
-                            collections: {
-                                'T-Shirt': remoteData.collections['T-Shirt'] || [],
-                                'Hoodie': remoteData.collections['Hoodie'] || [],
-                                'Pants': remoteData.collections['Pants'] || [],
-                                'Shoe': remoteData.collections['Shoe'] || [],
-                                'Cap/Hat': remoteData.collections['Cap/Hat'] || []
-                            },
-                            showcase: remoteData.showcase || storeData.showcase
-                        };
+            if (!hasLocalData) {
+                try {
+                    const res = await fetchWithTimeout(`${REMOTE_CATALOG_FILE}?t=${Date.now()}`, {}, 3500);
+                    if (res && res.ok) {
+                        const remoteData = await res.json();
+                        if (remoteData && remoteData.collections) {
+                            const remoteVideos = normalizeWelcomeVideosArray(remoteData);
+                            storeData = {
+                                logoUrl: remoteData.logoUrl || storeData.logoUrl || DEFAULT_GADELA_RED_BLACK_LOGO,
+                                welcomeVideos: remoteVideos.some(Boolean) ? remoteVideos : storeData.welcomeVideos,
+                                welcomeVideoUrl: (remoteVideos.some(Boolean) ? remoteVideos : storeData.welcomeVideos)[0] || '',
+                                collections: {
+                                    'T-Shirt': remoteData.collections['T-Shirt'] || [],
+                                    'Hoodie': remoteData.collections['Hoodie'] || [],
+                                    'Pants': remoteData.collections['Pants'] || [],
+                                    'Shoe': remoteData.collections['Shoe'] || [],
+                                    'Cap/Hat': remoteData.collections['Cap/Hat'] || []
+                                },
+                                showcase: remoteData.showcase || storeData.showcase
+                            };
+                        }
                     }
+                } catch (e) {
+                    // Normal when gadela-catalog.json hasn't been created yet
                 }
-            } catch (e) {
-                // Normal when gadela-catalog.json hasn't been created yet
             }
 
             renderLogo();
@@ -2261,6 +2270,7 @@
             renderDesignSlots();
             renderShowcase();
             renderAdminLists();
+            updateJsonExportBox();
         }
 
         function renderLogo() {
@@ -4452,8 +4462,9 @@
                     return;
                 }
 
+                const newId = `${category.toLowerCase().replace(/[^a-z0-9]/g, '')}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
                 storeData.collections[category].push({
-                    id: Date.now(),
+                    id: newId,
                     title,
                     price,
                     image: finalImage,
@@ -4468,16 +4479,46 @@
 
                 saveStoreLocally();
                 selectCategory(category);
+                renderAdminLists();
+                updateJsonExportBox();
                 showToast(`Added "${title}" to ${category}!`);
             } catch (err) {
                 showToast('Could not process that image file. Try another photo or URL.');
             }
         }
 
-        function removeCollectionItem(category, id) {
-            storeData.collections[category] = storeData.collections[category].filter(item => item.id !== id);
+        function removeCollectionItem(category, idOrIndex) {
+            const list = storeData.collections[category] || [];
+            const targetStr = String(idOrIndex ?? '');
+            const filtered = list.filter((item, idx) => {
+                const itemIdStr = item && item.id !== undefined && item.id !== null ? String(item.id) : '';
+                if (itemIdStr && itemIdStr === targetStr) return false;
+                if (!itemIdStr && String(idx) === targetStr) return false;
+                return true;
+            });
+
+            storeData.collections[category] = filtered;
             saveStoreLocally();
-            showToast('Item removed from collection.');
+            renderDesignSlots();
+            renderAdminLists();
+            updateJsonExportBox();
+            showToast('Design removed from collection.');
+        }
+
+        function clearAllCollectionItems() {
+            const totalCount = Object.values(storeData.collections).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+            if (!totalCount) {
+                showToast('No designs to delete.');
+                return;
+            }
+            Object.keys(storeData.collections).forEach(cat => {
+                storeData.collections[cat] = [];
+            });
+            saveStoreLocally();
+            renderDesignSlots();
+            renderAdminLists();
+            updateJsonExportBox();
+            showToast('Deleted all uploaded designs.');
         }
 
         async function saveBrandLogo() {
@@ -4499,6 +4540,7 @@
                 document.getElementById('admin-logo-url').value = '';
                 fileInput.value = '';
                 saveStoreLocally();
+                refreshStoreViews();
                 showToast('GADELA Logo updated!');
             } catch (err) {
                 showToast('Could not load logo image. Try another file or URL.');
@@ -4508,6 +4550,7 @@
         function clearBrandLogo() {
             storeData.logoUrl = DEFAULT_GADELA_RED_BLACK_LOGO;
             saveStoreLocally();
+            refreshStoreViews();
             showToast('Reset to default red & black GADELA logo.');
         }
 
@@ -4523,10 +4566,11 @@
                     for (let i = 0; i < files.length; i++) {
                         const file = files[i];
                         const label = files.length > 1 ? `${captionBase} #${i + 1}` : captionBase;
+                        const entryId = `lb_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`;
                         if (file.type.startsWith('video/')) {
                             const vidUrl = await readVideoDataUrl(file, MAX_WELCOME_VIDEO_MB);
                             storeData.showcase.push({
-                                id: Date.now() + i,
+                                id: entryId,
                                 caption: label,
                                 mediaType: 'video',
                                 mediaUrl: vidUrl,
@@ -4536,7 +4580,7 @@
                         } else {
                             const imgUrl = await readCompressedImage(file);
                             storeData.showcase.push({
-                                id: Date.now() + i,
+                                id: entryId,
                                 caption: label,
                                 mediaType: 'image',
                                 mediaUrl: imgUrl,
@@ -4550,6 +4594,7 @@
                     document.getElementById('new-showcase-url').value = '';
                     fileInput.value = '';
                     saveStoreLocally();
+                    refreshStoreViews();
                     showToast(`Added ${addedCount} media item(s) to GADELA LOOKBOOK!`);
                     return;
                 }
@@ -4561,7 +4606,7 @@
 
                 const mediaType = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(urlInput) ? 'video' : 'image';
                 storeData.showcase.push({
-                    id: Date.now(),
+                    id: `lb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                     caption: captionBase,
                     mediaType,
                     mediaUrl: urlInput,
@@ -4572,15 +4617,24 @@
                 document.getElementById('new-showcase-url').value = '';
                 fileInput.value = '';
                 saveStoreLocally();
+                refreshStoreViews();
                 showToast(`${mediaType === 'video' ? 'Video' : 'Photo'} added to GADELA LOOKBOOK!`);
             } catch (err) {
                 showToast(err?.message || 'Could not process lookbook media.');
             }
         }
 
-        function removeShowcaseItem(id) {
-            storeData.showcase = storeData.showcase.filter(item => item.id !== id);
+        function removeShowcaseItem(idOrIndex) {
+            const list = storeData.showcase || [];
+            const targetStr = String(idOrIndex ?? '');
+            storeData.showcase = list.filter((item, idx) => {
+                const itemIdStr = item && item.id !== undefined && item.id !== null ? String(item.id) : '';
+                if (itemIdStr && itemIdStr === targetStr) return false;
+                if (!itemIdStr && String(idx) === targetStr) return false;
+                return true;
+            });
             saveStoreLocally();
+            refreshStoreViews();
             showToast('Lookbook item removed.');
         }
 
@@ -4593,11 +4647,15 @@
 
             let hasAny = false;
             for (const cat of Object.keys(storeData.collections)) {
-                storeData.collections[cat].forEach(item => {
+                (storeData.collections[cat] || []).forEach((item, idx) => {
                     hasAny = true;
                     const thumbSrc = resolveItemImageForColor(item, 'Black', 'front') || item.image || '';
                     const colorKeys = Object.keys(item.colorImages || {});
                     const colorInfo = colorKeys.length > 0 ? ` • Colors: ${colorKeys.join(', ')}` : '';
+                    const deleteArg = item && item.id !== undefined && item.id !== null ? String(item.id) : String(idx);
+                    const encodedCat = encodeURIComponent(cat);
+                    const encodedId = encodeURIComponent(deleteArg);
+
                     const row = document.createElement('div');
                     row.className = 'flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-xl p-2.5';
                     row.innerHTML = `
@@ -4608,7 +4666,7 @@
                                 <p class="text-[11px] text-zinc-400 truncate">${translateCategory(cat)} ${item.price ? '• ' + item.price : ''}${colorInfo}</p>
                             </div>
                         </div>
-                        <button type="button" onclick="removeCollectionItem('${cat}', ${item.id})" class="text-zinc-500 hover:text-red-400 p-2 cursor-pointer" title="Delete">
+                        <button type="button" onclick="removeCollectionItem(decodeURIComponent('${encodedCat}'), decodeURIComponent('${encodedId}'))" class="text-zinc-400 hover:text-red-400 p-2 rounded-lg hover:bg-zinc-800 cursor-pointer shrink-0" title="Delete">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
                     `;
@@ -4622,9 +4680,11 @@
 
             const showcaseList = document.getElementById('admin-showcase-list');
             showcaseList.innerHTML = '';
-            (storeData.showcase || []).forEach(entry => {
+            (storeData.showcase || []).forEach((entry, idx) => {
                 const src = entry.mediaUrl || entry.image || '';
                 const isVideo = isVideoEntry(entry);
+                const deleteArg = entry && entry.id !== undefined && entry.id !== null ? String(entry.id) : String(idx);
+                const encodedId = encodeURIComponent(deleteArg);
                 const thumbHtml = isVideo
                     ? `<div class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center shrink-0 text-yellow-400"><i class="fa-solid fa-video text-xs"></i></div>`
                     : `<img src="${src}" class="w-9 h-9 rounded-lg object-cover shrink-0" onerror="this.src='https://placehold.co/80x80/18181b/eab308?text=G'">`;
@@ -4636,7 +4696,7 @@
                         ${thumbHtml}
                         <span class="text-xs text-zinc-300 truncate">${entry.caption}</span>
                     </div>
-                    <button type="button" onclick="removeShowcaseItem(${entry.id})" class="text-zinc-500 hover:text-red-400 p-1.5 cursor-pointer">
+                    <button type="button" onclick="removeShowcaseItem(decodeURIComponent('${encodedId}'))" class="text-zinc-400 hover:text-red-400 p-1.5 rounded-lg hover:bg-zinc-800 cursor-pointer shrink-0">
                         <i class="fa-solid fa-trash-can text-xs"></i>
                     </button>
                 `;
