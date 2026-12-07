@@ -1,0 +1,193 @@
+{
+  "logoUrl": "[Embedded Device Media ~78KB — click Download gadela-catalog.json for full file]",
+  "welcomeVideoUrl": "[Embedded Device Media ~17521KB — click Download gadela-catalog.json for full file]",
+  "welcomeVideos": [
+    "[Embedded Device Media ~17521KB — click Download gadela-catalog.json for full file]",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "collections": {
+    "T-Shirt": [
+      {
+        "id": 1795415199982,
+        "title": "Money hunter Tvee",
+        "price": "20,900",
+        "image": "[Embedded Device Media ~133KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      },
+      {
+        "id": 1795415415619,
+        "title": "Gadela venom",
+        "price": "20,900",
+        "image": "[Embedded Device Media ~45KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      },
+      {
+        "id": 1795415468987,
+        "title": "Gadela angel",
+        "price": "22,500",
+        "image": "[Embedded Device Media ~78KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      },
+      {
+        "id": 1795415756391,
+        "title": "Venom long sleeve",
+        "price": "22,500",
+        "image": "[Embedded Device Media ~77KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      },
+      {
+        "id": 1795437049596,
+        "title": "Venom B&W",
+        "price": "25,000",
+        "image": "[Embedded Device Media ~79KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      },
+      {
+        "id": 1795437106069,
+        "title": "Red Gadela",
+        "price": "18,000",
+        "image": "[Embedded Device Media ~59KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      },
+      {
+        "id": 1795438604448,
+        "title": "Gadela spiritual",
+        "price": "25,000",
+        "image": "[Embedded Device Media ~66KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      },
+      {
+        "id": 1795497328199,
+        "title": "Gadela first collection crop top",
+        "price": "18,500",
+        "image": "[Embedded Device Media ~11KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      },
+      {
+        "id": 1795497373831,
+        "title": "Unavailable for now",
+        "price": "No price yet",
+        "image": "[Embedded Device Media ~63KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      },
+      {
+        "id": 1795497528180,
+        "title": "Gadela Smilley",
+        "price": "25,000",
+        "image": "[Embedded Device Media ~82KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      }
+    ],
+    "Hoodie": [],
+    "Pants": [
+      {
+        "id": 1795415525560,
+        "title": "Gadela Riot",
+        "price": "32,300",
+        "image": "[Embedded Device Media ~103KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      }
+    ],
+    "Shoe": [
+      {
+        "id": 1795415584142,
+        "title": "Monster Pam",
+        "price": "18,000",
+        "image": "[Embedded Device Media ~63KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      },
+      {
+        "id": 1795415640038,
+        "title": "Cap/hat",
+        "price": "9000",
+        "image": "[Embedded Device Media ~85KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {}
+      }
+    ],
+    "Cap/Hat": []
+  },
+  "showcase": [
+    {
+      "id": 1795438664230,
+      "caption": "Street wear look",
+      "image": "[Embedded Device Media ~117KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795438683864,
+      "caption": "Street wear look",
+      "image": "[Embedded Device Media ~152KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795438695569,
+      "caption": "Street wear look",
+      "image": "[Embedded Device Media ~64KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795438707703,
+      "caption": "Street wear look",
+      "image": "[Embedded Device Media ~74KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795438729988,
+      "caption": "Gadela Spiritual",
+      "image": "[Embedded Device Media ~118KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795438741769,
+      "caption": "Street wear look",
+      "image": "[Embedded Device Media ~85KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795497572389,
+      "caption": "Gadela Smilley look",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~153KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~153KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795497593262,
+      "caption": "Gadela Angel look",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~67KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~67KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795497610302,
+      "caption": "Complete Gadela look",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~130KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~130KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795497639352,
+      "caption": "Gadela B&W long sleeve look",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~216KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~216KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795497654332,
+      "caption": "Red Gadela Look",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~122KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~122KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795497671086,
+      "caption": "Gadela venom look",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~128KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~128KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": 1795497733739,
+      "caption": "Keep spreading GADELA like gospel",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~75KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~75KB — click Download gadela-catalog.json for full file]"
+    }
+  ]
+}
