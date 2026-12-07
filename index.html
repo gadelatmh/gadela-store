@@ -1,26 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- SEO Meta Tags so Google indexes GADELA properly after GitHub Pages launch -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- SEO Meta Tags for GADELA Streetwear -->
     <title>GADELA | Money Hunter — Official Streetwear</title>
-    <meta name="description" content="GADELA means Money Hunter in Ewé. Official streetwear collection: T-Shirts, Hoodies, Pants, Shoes, and Caps/Hats. Order directly via WhatsApp.">
-    <meta name="keywords" content="GADELA, Money Hunter, Streetwear, T-Shirt, Hoodie, Pants, Shoe, Cap, Hat, Fashion">
+    <meta name="description" content="GADELA means Money Hunter in Ewé. Official streetwear collection: T-Shirts, Hoodies, Pants, Shoes, and Caps/Hats. Order directly via WhatsApp." />
+    <meta name="keywords" content="GADELA, Money Hunter, Streetwear, T-Shirt, Hoodie, Pants, Shoe, Cap, Hat, Fashion" />
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Syne for Streetwear Luxury Aesthetic -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
     <!-- Font Awesome for WhatsApp & UI Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <!-- QRCode Generator & Decoder Libraries for Scannable Receipts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+    <script id="jsqr-script" src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(s);})()"></script>
 
     <script>
+        // Configure Tailwind fonts and brand palette
         tailwind.config = {
             theme: {
                 extend: {
@@ -43,11 +44,14 @@
         };
     </script>
 
-    <!-- Light Mode Overrides & Smooth Theme Transitions -->
     <style>
+        html {
+            scroll-behavior: smooth;
+        }
         body, header, section, footer, input, textarea, select, button {
             transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
         }
+        /* Light Mode Overrides */
         html.light-mode body {
             background-color: #f4f4f6 !important;
             color: #18181b !important;
@@ -107,7 +111,8 @@
         html.light-mode #design-slots-grid button .text-white,
         html.light-mode #showcase-grid button .text-white,
         html.light-mode #pv-color-pill,
-        html.light-mode #pv-color-pill .text-white {
+        html.light-mode #pv-color-pill .text-white,
+        html.light-mode #pv-side-toggle .text-white {
             color: #ffffff !important;
         }
         html.light-mode #design-slots-grid button .text-yellow-400,
@@ -140,10 +145,10 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 2. MODALS (QUICK-VIEW, RECEIPT, LOOKBOOK LIGHTBOX, OWNER STUDIO)      -->
+    <!-- 2. MODALS (QUICK-VIEW FRONT/BACK, RECEIPT, LOOKBOOK, OWNER STUDIO)  -->
     <!-- ===================================================================== -->
 
-    <!-- 2A. Clothing Quick-View Modal with Per-Color Photo Preview -->
+    <!-- 2A. Clothing Quick-View Modal with Per-Color & Front/Back Preview -->
     <div id="product-view-modal" onclick="if(event.target===this) closeProductViewModal()" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto flex flex-col">
             <div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-800 bg-zinc-900/90">
@@ -158,6 +163,16 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5">
                 <div id="pv-preview-frame" class="aspect-[4/5] rounded-xl overflow-hidden bg-black border border-zinc-800 flex items-center justify-center relative transition-colors duration-300">
+                    <!-- Front / Back Switcher -->
+                    <div id="pv-side-toggle" class="absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1 bg-black/85 border border-zinc-700/90 p-1 rounded-full text-[10px] font-bold backdrop-blur-sm">
+                        <button type="button" id="pv-side-front-btn" onclick="setProductViewSide('front')" class="px-2.5 py-0.5 rounded-full bg-yellow-400 text-black cursor-pointer transition-colors">
+                            Front
+                        </button>
+                        <button type="button" id="pv-side-back-btn" onclick="setProductViewSide('back')" class="px-2.5 py-0.5 rounded-full text-white/80 hover:text-white cursor-pointer transition-colors">
+                            Back
+                        </button>
+                    </div>
+
                     <img id="pv-image" src="" alt="Product Preview" class="w-full h-full object-cover transition-all duration-300">
                     <div id="pv-empty-state" class="hidden flex-col items-center justify-center p-4 text-center">
                         <i class="fa-regular fa-image text-zinc-700 text-3xl mb-2"></i>
@@ -309,10 +324,10 @@
                 <div class="max-w-xs mx-auto space-y-3">
                     <input type="password" id="admin-pin-input" placeholder="Enter your Owner PIN"
                            onkeydown="if(event.key==='Enter') verifyAdminPin()"
-                           class="w-full text-center tracking-widest bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
+                           class="w-full text-center tracking-widest bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-3 text-sm text-white outline-none" />
                     <input type="password" id="admin-pin-confirm-input" placeholder="Confirm your new Owner PIN"
                            onkeydown="if(event.key==='Enter') verifyAdminPin()"
-                           class="hidden w-full text-center tracking-widest bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
+                           class="hidden w-full text-center tracking-widest bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-3 text-sm text-white outline-none" />
                     <button type="button" id="admin-unlock-btn" onclick="verifyAdminPin()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-sm py-3 rounded-xl transition-all cursor-pointer">
                         Unlock Studio
                     </button>
@@ -327,17 +342,17 @@
                         1. Manage Collections
                     </button>
                     <button type="button" onclick="switchAdminTab('branding')" id="admintab-branding" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">
-                        2. Logo & Lookbook
+                        2. Logo &amp; Lookbook
                     </button>
                     <button type="button" onclick="switchAdminTab('scanner')" id="admintab-scanner" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">
-                        3. Receipt Scanner & Pay
+                        3. Receipt Scanner &amp; Pay
                     </button>
                     <button type="button" onclick="switchAdminTab('publish')" id="admintab-publish" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">
-                        4. Cloud Sync & PIN
+                        4. Cloud Sync &amp; PIN
                     </button>
                 </div>
 
-                <!-- Tab 1: Manage Collections -->
+                <!-- Tab 1: Manage Collections (Per-Color Front & Back) -->
                 <div id="admin-panel-collections" class="space-y-5">
                     <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-4">
                         <h4 class="text-sm font-bold text-white uppercase tracking-wider">Add New Item to Collection</h4>
@@ -354,30 +369,30 @@
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 uppercase mb-1">Design Name / Title</label>
-                                <input type="text" id="new-item-title" placeholder="e.g. Money Hunter Tee v1" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                                <input type="text" id="new-item-title" placeholder="e.g. Money Hunter Tee v1" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 uppercase mb-1">Price (Optional)</label>
-                                <input type="text" id="new-item-price" placeholder="e.g. ₦25,000" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                                <input type="text" id="new-item-price" placeholder="e.g. ₦25,000" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                             <div>
                                 <label class="block text-[11px] text-zinc-400 uppercase mb-1">Default Image URL (Optional Fallback)</label>
-                                <input type="url" id="new-item-url" placeholder="https://... (Optional default link)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                                <input type="url" id="new-item-url" placeholder="https://... (Optional default link)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 uppercase mb-1">Or Default Photo from Phone/PC</label>
-                                <input type="file" id="new-item-file" accept="image/*" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer">
+                                <input type="file" id="new-item-file" accept="image/*" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer" />
                             </div>
                         </div>
 
-                        <!-- Per-Color Photo Uploads for this Cloth -->
+                        <!-- Per-Color Front & Back Photo Uploads -->
                         <div class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-3.5 space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-yellow-400">
-                                    Upload Each Cloth Color Photo
+                                    Upload Each Cloth Color (Front &amp; Back)
                                 </span>
                                 <span class="text-[10px] text-zinc-500">Unuploaded colors stay empty</span>
                             </div>
@@ -398,18 +413,18 @@
                     </div>
                 </div>
 
-                <!-- Tab 2: Logo, Welcome Video & Lookbook -->
+                <!-- Tab 2: Logo, Welcome Videos (Up to 5, 20MB Max, 15s Max, Trimmer) & Lookbook -->
                 <div id="admin-panel-branding" class="hidden space-y-5">
                     <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
-                        <h4 class="text-sm font-bold text-white uppercase tracking-wider">Update GADELA Brand Logo (Header & Receipts)</h4>
+                        <h4 class="text-sm font-bold text-white uppercase tracking-wider">Update GADELA Brand Logo (Header &amp; Receipts)</h4>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-[11px] text-zinc-400 uppercase mb-1">Logo Image URL</label>
-                                <input type="url" id="admin-logo-url" placeholder="https://... (Logo link)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                                <input type="url" id="admin-logo-url" placeholder="https://... (Logo link)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 uppercase mb-1">Or Upload Logo File</label>
-                                <input type="file" id="admin-logo-file" accept="image/*" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer">
+                                <input type="file" id="admin-logo-file" accept="image/*" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer" />
                             </div>
                         </div>
                         <div class="flex flex-wrap gap-2">
@@ -417,30 +432,74 @@
                                 Save Logo
                             </button>
                             <button type="button" onclick="clearBrandLogo()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
-                                Reset to Default Red & Black Logo
+                                Reset to Default Red &amp; Black Logo
                             </button>
                         </div>
                     </div>
 
                     <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
-                        <h4 class="text-sm font-bold text-white uppercase tracking-wider">WELCOME TO GADELA STORE Video (Between Header & Collections)</h4>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-wider">WELCOME TO GADELA STORE VIDEO (BETWEEN HEADER &amp; COLLECTIONS)</h4>
+                            <div id="studio-video-slot-buttons" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-[11px] text-zinc-400 uppercase mb-1">Video URL (.mp4 / .webm)</label>
-                                <input type="url" id="admin-welcome-video-url" placeholder="https://... (Video link)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                                <input type="url" id="admin-welcome-video-url" placeholder="https://... (Video link)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
                             </div>
                             <div>
-                                <label class="block text-[11px] text-zinc-400 uppercase mb-1">Or Upload Video from Phone/PC</label>
-                                <input type="file" id="admin-welcome-video-file" accept="video/*" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer">
+                                <label class="block text-[11px] text-zinc-400 uppercase mb-1">Or Upload Video(s) from Phone/PC (20MB Max Each, 15s Max)</label>
+                                <div class="flex items-center gap-2.5">
+                                    <input type="file" id="admin-welcome-video-file" accept="video/*" multiple onchange="handleWelcomeVideoFileSelected(event)" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer" />
+                                </div>
+                                <p id="welcome-video-file-name" class="text-[11px] text-zinc-500 mt-1">No file selected</p>
                             </div>
                         </div>
-                        <p class="text-[11px] text-zinc-500">Shown between the GADELA header and Collections under WELCOME TO GADELA STORE. Clips under 12MB can be uploaded directly or linked via URL.</p>
+
+                        <!-- Built-in 15s Max Video Trimmer -->
+                        <div id="welcome-video-trimmer-box" class="hidden rounded-xl border border-yellow-400/40 bg-zinc-950 p-3.5 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">Selected Clip Trimmer</span>
+                                <span id="trim-duration-summary" class="text-xs font-semibold text-zinc-300">0.0s – 15.0s (15.0s / 15s max)</span>
+                            </div>
+
+                            <div class="w-full max-w-sm mx-auto aspect-video rounded-lg overflow-hidden bg-black border border-zinc-800">
+                                <video id="welcome-trim-preview" playsinline muted controls class="w-full h-full object-contain"></video>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-semibold">
+                                        <span>Start Time</span>
+                                        <span id="trim-start-label">0.0s</span>
+                                    </div>
+                                    <input id="trim-start-range" type="range" step="0.1" min="0" max="15" value="0" oninput="handleTrimRangeChange('start')" class="w-full accent-yellow-400" />
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-semibold">
+                                        <span>End Time</span>
+                                        <span id="trim-end-label">15.0s</span>
+                                    </div>
+                                    <input id="trim-end-range" type="range" step="0.1" min="0.5" max="15" value="15" oninput="handleTrimRangeChange('end')" class="w-full accent-yellow-400" />
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <button type="button" onclick="previewTrimmedSegment()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white cursor-pointer">
+                                    ▶ Preview Trim
+                                </button>
+                                <span id="trim-status-note" class="text-[11px] text-zinc-400">Max 15s clip — drag start/end sliders to trim</span>
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] text-zinc-500">Shown between the GADELA header and Collections under WELCOME TO GADELA STORE in a 16:9 YouTube frame. Add up to 5 videos (20MB max, 15s max per clip).</p>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="saveWelcomeVideo()" class="bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl cursor-pointer">
+                            <button type="button" id="save-welcome-video-btn" onclick="saveWelcomeVideo()" class="bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl cursor-pointer">
                                 Save Video
                             </button>
                             <button type="button" onclick="clearWelcomeVideo()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
-                                Clear Video
+                                Clear Slot
                             </button>
                         </div>
                     </div>
@@ -450,18 +509,18 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-[11px] text-zinc-400 uppercase mb-1">Caption / Name</label>
-                                <input type="text" id="new-showcase-caption" placeholder="e.g. Lagos Street Look" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                                <input type="text" id="new-showcase-caption" placeholder="e.g. Lagos Street Look" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 uppercase mb-1">Photo or Video URL (.mp4)</label>
-                                <input type="url" id="new-showcase-url" placeholder="https://... (Image or MP4 link)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                                <input type="url" id="new-showcase-url" placeholder="https://... (Image or MP4 link)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
                             </div>
                             <div>
-                                <label class="block text-[11px] text-zinc-400 uppercase mb-1">Or Upload Photo / Video</label>
-                                <input type="file" id="new-showcase-file" accept="image/*,video/*" class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer">
+                                <label class="block text-[11px] text-zinc-400 uppercase mb-1">Or Upload Photo(s) / Video(s)</label>
+                                <input type="file" id="new-showcase-file" accept="image/*,video/*" multiple class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer" />
                             </div>
                         </div>
-                        <p class="text-[11px] text-zinc-500">Tip: Short videos (under 8MB) can be uploaded directly from your phone/PC, or paste any hosted .mp4 video URL for GitHub live sync.</p>
+                        <p class="text-[11px] text-zinc-500">Tip: Select one or multiple videos/photos at once, or paste any hosted .mp4 video URL for GitHub live sync.</p>
                         <button type="button" onclick="addShowcaseItem()" class="bg-yellow-400 hover:bg-yellow-300 text-black font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl cursor-pointer">
                             <i class="fa-solid fa-plus mr-1.5"></i> Add Media to Lookbook
                         </button>
@@ -474,10 +533,10 @@
                     <div class="bg-zinc-900/80 border border-red-700/50 rounded-xl p-4 space-y-4">
                         <div>
                             <h4 class="text-sm font-bold text-red-400 uppercase tracking-wider flex items-center gap-2">
-                                <i class="fa-solid fa-qrcode"></i> Scan Receipt QR & Check Payment
+                                <i class="fa-solid fa-qrcode"></i> Scan Receipt QR &amp; Check Payment
                             </h4>
                             <p class="text-xs text-zinc-400 mt-0.5">
-                                Upload or snap a receipt image, scan via camera, or paste a receipt code/Order ID to check payment & repeat uses.
+                                Upload or snap a receipt image, scan via camera, or paste a receipt code/Order ID to check payment &amp; repeat uses.
                             </p>
                         </div>
 
@@ -487,7 +546,7 @@
                                     Upload Receipt Image to Scan QR
                                 </label>
                                 <input type="file" id="scanner-file-input" accept="image/*" onchange="handleReceiptImageScan(event)"
-                                       class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-500 cursor-pointer">
+                                       class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-500 cursor-pointer" />
                             </div>
 
                             <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-col justify-between gap-2">
@@ -520,7 +579,7 @@
                             </label>
                             <div class="flex gap-2">
                                 <input type="text" id="manual-receipt-input" placeholder="Paste scanned QR text or Order ID (e.g. GDL-123456)"
-                                       class="flex-1 bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+                                       class="flex-1 bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-3 py-2.5 text-xs text-white outline-none" />
                                 <button type="button" onclick="processManualReceiptInput()"
                                         class="bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
                                     Check
@@ -550,7 +609,7 @@
                         </p>
                         <div class="flex flex-wrap gap-2">
                             <input type="text" id="shared-cloud-blob-id" placeholder="Shared Sync ID"
-                                   class="flex-1 min-w-[200px] bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
+                                   class="flex-1 min-w-[200px] bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none" />
                             <button type="button" onclick="applyCustomCloudBlobId()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
                                 Link Sync ID
                             </button>
@@ -566,8 +625,8 @@
                             <i class="fa-solid fa-cloud-arrow-up"></i> Optional Static GitHub Backup (<code class="text-yellow-300">gadela-catalog.json</code>)
                         </h4>
                         <p class="text-xs text-zinc-300 leading-relaxed">
-                            1. Add your photos/videos above using media links.<br>
-                            2. Click <strong>"Copy Store Data JSON"</strong> or <strong>"Download gadela-catalog.json"</strong> below.<br>
+                            1. Add your photos/videos above using media links.<br />
+                            2. Click <strong>"Copy Store Data JSON"</strong> or <strong>"Download gadela-catalog.json"</strong> below.<br />
                             3. Upload/paste that into <code class="text-yellow-300 bg-zinc-950 px-1.5 py-0.5 rounded">gadela-catalog.json</code> in your GitHub repository.
                         </p>
                         <div class="flex flex-wrap gap-2.5 pt-1">
@@ -584,7 +643,7 @@
                     <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
                         <h4 class="text-sm font-bold text-white uppercase tracking-wider">Change Owner PIN</h4>
                         <div class="flex gap-2 max-w-sm">
-                            <input type="text" id="new-pin-input" placeholder="New 4+ character PIN" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                            <input type="text" id="new-pin-input" placeholder="New 4+ character PIN" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
                             <button type="button" onclick="updateAdminPin()" class="bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer">
                                 Update PIN
                             </button>
@@ -604,7 +663,7 @@
         <header class="grid grid-cols-1 lg:grid-cols-12 gap-4 border border-zinc-800 bg-brand-card rounded-2xl p-4 sm:p-6 mb-6 shadow-xl">
             <div class="lg:col-span-3 flex items-center justify-center">
                 <div id="logo-slot" class="w-full h-28 sm:h-32 border border-red-900/50 rounded-xl flex flex-col items-center justify-center text-center p-2 transition-colors relative overflow-hidden group bg-black">
-                    <img id="logo-preview" src="" alt="GADELA Logo" class="max-h-full max-w-full object-contain">
+                    <img id="logo-preview" src="" alt="GADELA Logo" class="max-h-full max-w-full object-contain" />
                 </div>
             </div>
 
@@ -647,25 +706,45 @@
             </div>
         </header>
 
-        <!-- 3A-2. WELCOME TO GADELA STORE Video Section Between Header & Collections -->
+        <!-- 3A-2. WELCOME TO GADELA STORE Video Section (16:9 YouTube Frame, Up to 5 Videos) -->
         <section id="welcome-video-section" class="border border-zinc-800 bg-brand-card rounded-2xl p-4 sm:p-5 mb-6 shadow-xl">
-            <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5 mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2.5 mb-3">
                 <h2 data-i18n="welcomeVideoHeading" class="font-display text-sm sm:text-base font-bold tracking-wider text-white uppercase flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
                     <span>WELCOME TO GADELA STORE</span>
                 </h2>
-                <span id="welcome-video-status-badge" data-i18n="emptyLabel" class="text-[11px] uppercase tracking-wider text-zinc-500 border border-zinc-800 px-2.5 py-0.5 rounded-lg">
-                    Empty
-                </span>
-            </div>
-            <div class="w-full h-28 sm:h-32 bg-zinc-950/80 border border-zinc-800/90 rounded-xl flex items-center justify-center overflow-hidden relative">
-                <video id="welcome-video-player" src="" controls playsinline loop preload="metadata" class="hidden w-full h-full object-contain bg-black"></video>
-                <div id="welcome-video-placeholder" class="flex flex-col items-center justify-center p-3 text-center">
-                    <i class="fa-solid fa-clapperboard text-zinc-600 text-xl mb-1"></i>
-                    <p data-i18n="welcomeVideoPlaceholder" class="text-xs font-medium text-zinc-400">
-                        Clothing showcase video slot — upload or paste a video link in Owner Studio.
-                    </p>
+                <div class="flex items-center gap-2">
+                    <div id="welcome-video-nav" class="inline-flex items-center gap-1.5">
+                        <button type="button" onclick="stepWelcomeVideo(-1)" aria-label="Previous video" class="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 flex items-center justify-center cursor-pointer transition-colors">
+                            <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                        </button>
+                        <span id="welcome-video-counter" class="text-[11px] font-bold text-zinc-300 px-1.5">1 / 1</span>
+                        <button type="button" onclick="stepWelcomeVideo(1)" aria-label="Next video" class="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 flex items-center justify-center cursor-pointer transition-colors">
+                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                    </div>
+                    <span id="welcome-video-status-badge" data-i18n="emptyLabel" class="text-[11px] uppercase tracking-wider text-zinc-500 border border-zinc-800 px-2.5 py-0.5 rounded-lg">
+                        Empty
+                    </span>
                 </div>
+            </div>
+
+            <div class="w-full max-w-2xl mx-auto">
+                <div id="welcome-video-swipe-frame"
+                     ontouchstart="handleWelcomeVideoTouchStart(event)"
+                     ontouchend="handleWelcomeVideoTouchEnd(event)"
+                     class="w-full aspect-video bg-zinc-950/80 border border-zinc-800/90 rounded-xl flex items-center justify-center overflow-hidden relative select-none">
+                    <video id="welcome-video-player" src="" controls playsinline loop preload="metadata" class="hidden w-full h-full object-contain bg-black"></video>
+                    <div id="welcome-video-placeholder" class="flex flex-col items-center justify-center p-3 text-center">
+                        <i class="fa-solid fa-clapperboard text-zinc-600 text-xl mb-1"></i>
+                        <p data-i18n="welcomeVideoPlaceholder" class="text-xs font-medium text-zinc-400">
+                            Clothing showcase video slot — upload or paste a video link in Owner Studio.
+                        </p>
+                    </div>
+                </div>
+                <p id="welcome-video-swipe-hint" class="text-[11px] text-zinc-500 text-center mt-2">
+                    Swipe left or right (or use arrows) to browse showcase videos
+                </p>
             </div>
         </section>
 
@@ -684,7 +763,7 @@
                                 <span data-i18n="collectionsHeading">Home — Collections</span>
                             </h2>
                             <p data-i18n="collectionsSubtitle" class="text-xs text-zinc-400 mt-1">
-                                Pick your color & size, then tap any design to view it before adding one or multiple pieces to your bag.
+                                Pick your color &amp; size, then tap any design to view front &amp; back before adding one or multiple pieces to your bag.
                             </p>
                         </div>
                         <span id="collection-status-badge" class="text-xs bg-zinc-900 border border-zinc-700 text-zinc-400 px-3 py-1.5 rounded-lg">
@@ -748,7 +827,7 @@
                                 <span class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">
                                     <span data-i18n="availablePrefix">Available</span> <span id="slot-category-name" class="text-white">T-Shirt</span> <span data-i18n="designsSuffix">Designs</span>
                                 </span>
-                                <span id="design-slot-helper" class="text-[11px] text-zinc-500">Tap any design to view details before adding</span>
+                                <span id="design-slot-helper" class="text-[11px] text-zinc-500">Tap any design to view front &amp; back before adding</span>
                             </div>
                             <div id="design-slots-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
                         </div>
@@ -816,7 +895,7 @@
                             <h2 data-i18n="showcaseHeading" class="font-display text-lg sm:text-xl font-bold tracking-wider text-white uppercase">
                                 GADELA LOOKBOOK
                             </h2>
-                            <p data-i18n="showcaseSubtitle" class="text-xs text-zinc-400 mt-0.5">Tap any photo or video to view & review in full screen.</p>
+                            <p data-i18n="showcaseSubtitle" class="text-xs text-zinc-400 mt-0.5">Tap any photo or video to view &amp; review in full screen.</p>
                         </div>
                         <span id="showcase-status-badge" class="text-[11px] uppercase tracking-wider text-zinc-500 border border-zinc-800 px-2.5 py-1 rounded-lg">
                             Empty
@@ -837,7 +916,7 @@
                             <i class="fa-solid fa-receipt text-red-500"></i>
                             <span data-i18n="paymentModeHeading">Payment Mode</span>
                         </h2>
-                        <p data-i18n="paymentModeSubtitle" class="text-xs text-zinc-400 mt-1">Fill in your delivery details below to generate your black & red GADELA Order Receipt image for WhatsApp DM.</p>
+                        <p data-i18n="paymentModeSubtitle" class="text-xs text-zinc-400 mt-1">Fill in your delivery details below to generate your black &amp; red GADELA Order Receipt image for WhatsApp DM.</p>
                     </div>
 
                     <form id="order-form" onsubmit="submitOrderReceipt(event)" class="space-y-4">
@@ -860,7 +939,7 @@
                                 <span data-i18n="customerNameLabel">Customer Name</span> <span class="text-red-500">*</span>
                             </label>
                             <input type="text" id="customer-name" required placeholder="Enter your full name"
-                                   class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition-colors">
+                                   class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition-colors" />
                         </div>
 
                         <div>
@@ -876,7 +955,7 @@
                                 <span data-i18n="phoneNumberLabel">Phone Number</span> <span class="text-red-500">*</span>
                             </label>
                             <input type="tel" id="customer-phone" required placeholder="e.g. 08012345678"
-                                   class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition-colors">
+                                   class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition-colors" />
                         </div>
 
                         <div class="bg-red-950/30 border border-red-600/40 rounded-xl p-3.5 flex items-start gap-3">
@@ -914,7 +993,7 @@
                                 </button>
                             </div>
                             <p data-i18n="officialReceiptReadyDesc" class="text-[11px] text-zinc-400 leading-relaxed">
-                                Orders are generated as a <strong class="text-red-400">Black & Red GADELA Receipt Image</strong> with the official red-and-black GADELA logo and scannable white QR code—no plain text messages.
+                                Orders are generated as a <strong class="text-red-400">Black &amp; Red GADELA Receipt Image</strong> with the official red-and-black GADELA logo and scannable white QR code—no plain text messages.
                             </p>
                         </div>
                     </form>
@@ -947,8 +1026,8 @@
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <p>&copy; <span id="year"></span> <span data-i18n="footerRights">GADELA — Money Hunter. All Rights Reserved.</span></p>
             <div class="flex items-center gap-4">
-                <button type="button" onclick="openAdminModal()" aria-label="Studio" class="text-zinc-700 hover:text-zinc-400 transition-colors inline-flex items-center justify-center w-6 h-6 rounded text-xs cursor-pointer">
-                    <span aria-hidden="true">⌘</span>
+                <button type="button" onclick="openAdminModal()" class="text-zinc-500 hover:text-yellow-400 transition-colors text-xs font-medium cursor-pointer">
+                    Thank you for patronizing GADELA STORE
                 </button>
             </div>
         </div>
@@ -1255,6 +1334,11 @@
         const THEME_STORAGE_KEY = 'gadela_theme_v1';
         const REMOTE_CATALOG_FILE = 'gadela-catalog.json';
 
+        const OWNER_STUDIO_PASSWORD = 'Sangokou2002$';
+        const MAX_WELCOME_VIDEOS = 5;
+        const MAX_WELCOME_VIDEO_SECONDS = 15;
+        const MAX_WELCOME_VIDEO_MB = 20;
+
         // Default Red & Black GADELA Artwork Emblem
         const DEFAULT_GADELA_RED_BLACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 620" width="600" height="620">
@@ -1279,6 +1363,7 @@
         const defaultStoreData = {
             logoUrl: DEFAULT_GADELA_RED_BLACK_LOGO,
             welcomeVideoUrl: '',
+            welcomeVideos: Array(MAX_WELCOME_VIDEOS).fill(''),
             collections: {
                 'T-Shirt': [],
                 'Hoodie': [],
@@ -1346,12 +1431,24 @@
             category: 'T-Shirt',
             color: 'Black',
             size: 'L',
+            modalSide: 'front',
+            activeWelcomeSlot: 0,
             targetWhatsApp: '2347080713892',
             latestReceiptDataUrl: '',
             latestReceiptBlob: null,
             latestReceiptFilename: 'GADELA-Order-Receipt.png',
             selectedItems: []
         };
+
+        function normalizeWelcomeVideosArray(data) {
+            const arr = Array.isArray(data?.welcomeVideos)
+                ? Array.from({ length: MAX_WELCOME_VIDEOS }, (_, i) => data.welcomeVideos[i] || '')
+                : Array(MAX_WELCOME_VIDEOS).fill('');
+            if (!arr[0] && typeof data?.welcomeVideoUrl === 'string' && data.welcomeVideoUrl.trim()) {
+                arr[0] = data.welcomeVideoUrl.trim();
+            }
+            return arr;
+        }
 
         // --- Dark & Light Mode Controller ---
         function setTheme(theme) {
@@ -1392,7 +1489,7 @@
                 welcomeVideoHeading: 'WELCOME TO GADELA STORE',
                 welcomeVideoPlaceholder: 'Clothing showcase video slot — upload or paste a video link in Owner Studio.',
                 collectionsHeading: 'Home — Collections',
-                collectionsSubtitle: 'Pick your color & size, then tap any design to view it before adding one or multiple pieces to your bag.',
+                collectionsSubtitle: 'Pick your color & size, then tap any design to view front & back before adding one or multiple pieces to your bag.',
                 selectedCategoryLabel: 'Selected Category',
                 availableColorsLabel: 'Available Colors:',
                 multiSelectBanner: '<span class="font-semibold text-white">Multi-Select Mode:</span> Add multiple items across T-Shirts, Hoodies, Pants, Shoes, or Caps/Hats.',
@@ -1472,7 +1569,7 @@
                 welcomeVideoHeading: 'WELCOME TO GADELA STORE',
                 welcomeVideoPlaceholder: 'Emplacement vidéo — importez ou collez un lien vidéo dans le Studio Propriétaire.',
                 collectionsHeading: 'Accueil — Collections',
-                collectionsSubtitle: 'Choisissez votre couleur et taille, puis appuyez sur un modèle pour le voir avant de l’ajouter au panier.',
+                collectionsSubtitle: 'Choisissez votre couleur et taille, puis appuyez sur un modèle pour voir l’avant et l’arrière avant de l’ajouter au panier.',
                 selectedCategoryLabel: 'Catégorie Sélectionnée',
                 availableColorsLabel: 'Couleurs Disponibles :',
                 multiSelectBanner: '<span class="font-semibold text-white">Mode Multi-Sélection :</span> Ajoutez plusieurs articles (T-Shirts, Sweats, Pantalons, Chaussures ou Casquettes/Chapeaux).',
@@ -1706,17 +1803,36 @@
             if (dmBtnLabel) dmBtnLabel.textContent = `Open DM (+${cleanDigits})`;
         }
 
-        // --- Garment Color Helpers (Strict Per-Color Slots) ---
+        // --- Garment Color & Front/Back Helpers (Strict Per-Color Slots) ---
         function getSelectedColorMeta(category, colorName) {
             const list = catalogConfig[category]?.colors || [];
             return list.find(c => c.name === colorName) || { name: colorName, hex: '#09090b', border: '#3f3f46' };
         }
 
-        function resolveItemImageForColor(item, colorName) {
+        function getColorSlotEntry(item, colorName) {
+            if (!item) return { front: '', back: '' };
+            const colorMap = item.colorImages && typeof item.colorImages === 'object' ? item.colorImages : {};
+            const raw = colorMap[colorName];
+            if (raw && typeof raw === 'object') {
+                return {
+                    front: typeof raw.front === 'string' ? raw.front : '',
+                    back: typeof raw.back === 'string' ? raw.back : ''
+                };
+            }
+            if (typeof raw === 'string') {
+                return { front: raw, back: '' };
+            }
+            return { front: '', back: '' };
+        }
+
+        function resolveItemImageForColor(item, colorName, side = 'front') {
             if (!item) return '';
             const colorMap = item.colorImages && typeof item.colorImages === 'object' ? item.colorImages : {};
-            if (Object.keys(colorMap).length > 0) {
-                return colorMap[colorName] || '';
+            const hasExplicitMap = Object.keys(colorMap).length > 0;
+            if (hasExplicitMap) {
+                const slot = getColorSlotEntry(item, colorName);
+                if (side === 'back') return slot.back || slot.front || '';
+                return slot.front || slot.back || '';
             }
             return item.image || '';
         }
@@ -1724,18 +1840,25 @@
         function hasExactColorPhoto(item, colorName) {
             if (!item) return false;
             const colorMap = item.colorImages && typeof item.colorImages === 'object' ? item.colorImages : {};
-            if (Object.keys(colorMap).length > 0) {
-                return Boolean(colorMap[colorName]);
+            const hasExplicitMap = Object.keys(colorMap).length > 0;
+            if (hasExplicitMap) {
+                const slot = getColorSlotEntry(item, colorName);
+                return Boolean(slot.front || slot.back);
             }
             return Boolean(item.image);
         }
 
-        // --- Catalog, Quick-View & Bag Management ---
+        // --- Catalog, Quick-View Front/Back & Bag Management ---
         function buildItemKey(category, designTitle, color, size) {
             return `${category}|${designTitle || ''}|${color}|${size}`;
         }
 
         let activeProductViewItem = null;
+
+        function setProductViewSide(side) {
+            state.modalSide = side === 'back' ? 'back' : 'front';
+            applyProductViewColorPreview();
+        }
 
         function applyProductViewColorPreview() {
             const imgEl = document.getElementById('pv-image');
@@ -1744,13 +1867,29 @@
             const addBtnEl = document.getElementById('pv-add-btn');
             const dotEl = document.getElementById('pv-color-dot');
             const textEl = document.getElementById('pv-color-pill-text');
+            const frontBtn = document.getElementById('pv-side-front-btn');
+            const backBtn = document.getElementById('pv-side-back-btn');
             if (!imgEl) return;
 
-            const hasDedicated = hasExactColorPhoto(activeProductViewItem, state.color);
-            const resolvedSrc = resolveItemImageForColor(activeProductViewItem, state.color);
+            if (frontBtn && backBtn) {
+                if (state.modalSide === 'back') {
+                    backBtn.className = 'px-2.5 py-0.5 rounded-full bg-yellow-400 text-black cursor-pointer transition-colors';
+                    frontBtn.className = 'px-2.5 py-0.5 rounded-full text-white/80 hover:text-white cursor-pointer transition-colors';
+                } else {
+                    frontBtn.className = 'px-2.5 py-0.5 rounded-full bg-yellow-400 text-black cursor-pointer transition-colors';
+                    backBtn.className = 'px-2.5 py-0.5 rounded-full text-white/80 hover:text-white cursor-pointer transition-colors';
+                }
+            }
 
-            if (hasDedicated && resolvedSrc) {
-                imgEl.src = resolvedSrc;
+            const slot = getColorSlotEntry(activeProductViewItem, state.color);
+            const hasColorMap = activeProductViewItem?.colorImages && Object.keys(activeProductViewItem.colorImages).length > 0;
+            const hasDedicated = hasExactColorPhoto(activeProductViewItem, state.color);
+            const sideSrc = hasColorMap
+                ? (state.modalSide === 'back' ? (slot.back || '') : (slot.front || ''))
+                : (activeProductViewItem?.image || '');
+
+            if (hasDedicated && sideSrc) {
+                imgEl.src = sideSrc;
                 imgEl.classList.remove('hidden');
                 if (emptyStateEl) {
                     emptyStateEl.classList.add('hidden');
@@ -1768,11 +1907,15 @@
                     emptyStateEl.classList.add('flex');
                 }
                 if (emptyLabelEl) {
-                    emptyLabelEl.textContent = `${translateColor(state.color)} — ${t('emptyLabel')}`;
+                    const sideText = state.modalSide === 'back' ? 'Back' : 'Front';
+                    emptyLabelEl.textContent = `${translateColor(state.color)} (${sideText}) — ${t('emptyLabel')}`;
                 }
-                if (addBtnEl) {
+                if (addBtnEl && !hasDedicated) {
                     addBtnEl.disabled = true;
                     addBtnEl.classList.add('opacity-40', 'pointer-events-none');
+                } else if (addBtnEl) {
+                    addBtnEl.disabled = false;
+                    addBtnEl.classList.remove('opacity-40', 'pointer-events-none');
                 }
             }
 
@@ -1782,24 +1925,21 @@
                 dotEl.style.borderColor = colorMeta.border;
             }
             if (textEl) {
-                textEl.textContent = `${translateColor(state.color)} • ${state.size}`;
+                const sideLabel = state.modalSide === 'back' ? 'Back' : 'Front';
+                textEl.textContent = `${translateColor(state.color)} • ${sideLabel} • ${state.size}`;
             }
         }
 
         function openProductViewModal(item) {
             if (!hasExactColorPhoto(item, state.color)) return;
             activeProductViewItem = item;
+            state.modalSide = 'front';
             const modal = document.getElementById('product-view-modal');
-            const imgEl = document.getElementById('pv-image');
             const titleEl = document.getElementById('pv-title');
             const priceEl = document.getElementById('pv-price');
             const catBadge = document.getElementById('pv-category-badge');
 
             catBadge.textContent = translateCategory(state.category);
-            imgEl.src = resolveItemImageForColor(item, state.color);
-            imgEl.onerror = () => {
-                imgEl.src = 'https://placehold.co/400x500/18181b/eab308?text=GADELA';
-            };
             titleEl.textContent = item.title;
 
             if (item.price) {
@@ -2052,9 +2192,11 @@
                 const savedLocal = localStorage.getItem(STORAGE_KEY);
                 if (savedLocal) {
                     const parsed = JSON.parse(savedLocal);
+                    const normalizedVideos = normalizeWelcomeVideosArray(parsed);
                     storeData = {
                         logoUrl: parsed.logoUrl || DEFAULT_GADELA_RED_BLACK_LOGO,
-                        welcomeVideoUrl: parsed.welcomeVideoUrl || '',
+                        welcomeVideos: normalizedVideos,
+                        welcomeVideoUrl: normalizedVideos[0] || '',
                         collections: {
                             'T-Shirt': parsed.collections?.['T-Shirt'] || [],
                             'Hoodie': parsed.collections?.['Hoodie'] || [],
@@ -2074,9 +2216,11 @@
                 if (res && res.ok) {
                     const remoteData = await res.json();
                     if (remoteData && remoteData.collections) {
+                        const remoteVideos = normalizeWelcomeVideosArray(remoteData);
                         storeData = {
                             logoUrl: remoteData.logoUrl || storeData.logoUrl || DEFAULT_GADELA_RED_BLACK_LOGO,
-                            welcomeVideoUrl: remoteData.welcomeVideoUrl !== undefined ? remoteData.welcomeVideoUrl : (storeData.welcomeVideoUrl || ''),
+                            welcomeVideos: remoteVideos.some(Boolean) ? remoteVideos : storeData.welcomeVideos,
+                            welcomeVideoUrl: (remoteVideos.some(Boolean) ? remoteVideos : storeData.welcomeVideos)[0] || '',
                             collections: {
                                 'T-Shirt': remoteData.collections['T-Shirt'] || [],
                                 'Hoodie': remoteData.collections['Hoodie'] || [],
@@ -2100,11 +2244,18 @@
         }
 
         function saveStoreLocally() {
+            storeData.welcomeVideoUrl = (storeData.welcomeVideos && storeData.welcomeVideos[0]) || '';
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(storeData));
+                return true;
             } catch (e) {
-                showToast('Storage full! Try using a video URL instead of a large file.');
+                console.warn('Storage quota or write error:', e);
+                showToast('Browser storage is full! Try a shorter trim, smaller clip, or paste a video URL.');
+                return false;
             }
+        }
+
+        function refreshStoreViews() {
             renderLogo();
             renderWelcomeVideo();
             renderDesignSlots();
@@ -2115,6 +2266,10 @@
         function renderLogo() {
             const preview = document.getElementById('logo-preview');
             if (preview) {
+                preview.onerror = () => {
+                    preview.onerror = null;
+                    preview.src = DEFAULT_GADELA_RED_BLACK_LOGO;
+                };
                 preview.src = storeData.logoUrl || DEFAULT_GADELA_RED_BLACK_LOGO;
             }
         }
@@ -2124,10 +2279,31 @@
             const player = document.getElementById('welcome-video-player');
             const placeholder = document.getElementById('welcome-video-placeholder');
             const badge = document.getElementById('welcome-video-status-badge');
+            const counterEl = document.getElementById('welcome-video-counter');
+            const hintEl = document.getElementById('welcome-video-swipe-hint');
             if (!section || !player) return;
 
+            const videos = normalizeWelcomeVideosArray(storeData);
+            storeData.welcomeVideos = videos;
+
+            const activeVideos = videos.map((src, idx) => ({ src: (src || '').trim(), idx })).filter(v => Boolean(v.src));
+            const totalSlides = Math.max(1, activeVideos.length);
+            const currentPos = Math.min(state.activeWelcomeSlot, totalSlides - 1);
+            state.activeWelcomeSlot = Math.max(0, currentPos);
+
+            if (counterEl) {
+                counterEl.textContent = `${state.activeWelcomeSlot + 1} / ${totalSlides}`;
+            }
+
+            if (hintEl) {
+                hintEl.classList.toggle('hidden', activeVideos.length <= 1);
+            }
+
             section.classList.remove('hidden');
-            const videoSrc = (storeData.welcomeVideoUrl || '').trim();
+            const videoSrc = activeVideos.length > 0
+                ? activeVideos[state.activeWelcomeSlot].src
+                : (videos[0] || '').trim();
+
             if (videoSrc) {
                 if (player.getAttribute('src') !== videoSrc) {
                     player.src = videoSrc;
@@ -2136,7 +2312,7 @@
                 player.classList.remove('hidden');
                 if (placeholder) placeholder.classList.add('hidden');
                 if (badge) {
-                    badge.textContent = state.lang === 'fr' ? 'Vidéo Active' : 'Live Video';
+                    badge.textContent = state.lang === 'fr' ? 'Actif' : 'Live';
                     badge.classList.remove('text-zinc-500', 'border-zinc-800');
                     badge.classList.add('text-yellow-400', 'border-yellow-400/40');
                 }
@@ -2150,6 +2326,41 @@
                     badge.textContent = t('emptyLabel');
                     badge.classList.remove('text-yellow-400', 'border-yellow-400/40');
                     badge.classList.add('text-zinc-500', 'border-zinc-800');
+                }
+            }
+        }
+
+        function stepWelcomeVideo(delta) {
+            const videos = normalizeWelcomeVideosArray(storeData);
+            const activeVideos = videos.map((src, idx) => ({ src: (src || '').trim(), idx })).filter(v => Boolean(v.src));
+            const count = activeVideos.length > 0 ? activeVideos.length : MAX_WELCOME_VIDEOS;
+            state.activeWelcomeSlot = (((state.activeWelcomeSlot + delta) % count) + count) % count;
+            renderWelcomeVideo();
+        }
+
+        let welcomeSwipeStartX = null;
+        let welcomeSwipeStartY = null;
+
+        function handleWelcomeVideoTouchStart(event) {
+            const touch = event?.changedTouches?.[0];
+            if (!touch) return;
+            welcomeSwipeStartX = touch.clientX;
+            welcomeSwipeStartY = touch.clientY;
+        }
+
+        function handleWelcomeVideoTouchEnd(event) {
+            const touch = event?.changedTouches?.[0];
+            if (!touch || welcomeSwipeStartX === null || welcomeSwipeStartY === null) return;
+            const dx = touch.clientX - welcomeSwipeStartX;
+            const dy = touch.clientY - welcomeSwipeStartY;
+            welcomeSwipeStartX = null;
+            welcomeSwipeStartY = null;
+
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0) {
+                    stepWelcomeVideo(1);
+                } else {
+                    stepWelcomeVideo(-1);
                 }
             }
         }
@@ -2185,7 +2396,7 @@
                     entry => entry.category === state.category && entry.designTitle === item.title
                 );
                 const totalSelectedForDesign = matchingEntries.reduce((sum, entry) => sum + entry.qty, 0);
-                const itemSrc = resolveItemImageForColor(item, state.color);
+                const itemSrc = resolveItemImageForColor(item, state.color, 'front');
                 const itemHasDedicatedColor = hasExactColorPhoto(item, state.color);
 
                 if (!itemHasDedicatedColor || !itemSrc) {
@@ -3541,80 +3752,57 @@
             if (pinInput) pinInput.value = '';
             if (confirmInput) confirmInput.value = '';
 
-            if (!hasConfiguredOwnerPin()) {
-                if (titleEl) titleEl.textContent = 'Set Your Private Owner PIN';
-                if (descEl) descEl.textContent = 'Create a secret PIN (at least 4 characters) to lock this Owner Studio across your devices.';
-                if (pinInput) pinInput.placeholder = 'Create new Owner PIN (4+ chars)';
-                if (confirmInput) {
-                    confirmInput.classList.remove('hidden');
-                    confirmInput.placeholder = 'Confirm new Owner PIN';
-                }
-                if (btnEl) btnEl.textContent = 'Set PIN & Unlock Studio';
-            } else {
-                if (titleEl) titleEl.textContent = 'Owner Access Required';
-                if (descEl) descEl.textContent = 'Enter your private Owner PIN to manage collections, update branding/lookbook, scan receipts, or sync store data.';
-                if (pinInput) pinInput.placeholder = 'Enter your Owner PIN';
-                if (confirmInput) confirmInput.classList.add('hidden');
-                if (btnEl) btnEl.textContent = 'Unlock Studio';
-            }
+            if (titleEl) titleEl.textContent = 'Owner Access Required';
+            if (descEl) descEl.textContent = 'Enter your Owner PIN to manage collections, update branding/lookbook, scan receipts, or sync store data.';
+            if (pinInput) pinInput.placeholder = 'Enter your Owner PIN';
+            if (confirmInput) confirmInput.classList.add('hidden');
+            if (btnEl) btnEl.textContent = 'Unlock Studio';
         }
 
         async function openAdminModal() {
-            if (window.gadelaCloud?.pullLatestFromCloud) {
-                await window.gadelaCloud.pullLatestFromCloud();
-            }
-            syncAdminLockScreenState();
             document.getElementById('admin-modal').classList.remove('hidden');
-            document.getElementById('admin-pin-input').focus();
+            syncAdminLockScreenState();
+            const pinInput = document.getElementById('admin-pin-input');
+            if (pinInput) pinInput.focus();
+            if (window.gadelaCloud?.pullLatestFromCloud) {
+                window.gadelaCloud.pullLatestFromCloud().then(() => {
+                    const lockScreen = document.getElementById('admin-lock-screen');
+                    if (lockScreen && !lockScreen.classList.contains('hidden')) {
+                        syncAdminLockScreenState();
+                    }
+                }).catch(() => {});
+            }
         }
 
         function closeAdminModal() {
             stopLiveQrCamera();
+            resetWelcomeVideoTrimmer();
             document.getElementById('admin-modal').classList.add('hidden');
         }
 
         async function verifyAdminPin() {
-            if (window.gadelaCloud?.pullLatestFromCloud) {
-                await window.gadelaCloud.pullLatestFromCloud();
-            }
-
             const inputPin = document.getElementById('admin-pin-input').value.trim();
-            const confirmInput = document.getElementById('admin-pin-confirm-input');
             const errorEl = document.getElementById('pin-error-msg');
             const savedHash = getStoredPinHash();
+            const validMaster = inputPin === OWNER_STUDIO_PASSWORD;
+            const validCustomHash = savedHash && hashPinValue(inputPin) === savedHash;
 
-            if (!savedHash) {
-                const confirmPin = confirmInput ? confirmInput.value.trim() : '';
-                if (inputPin.length < 4) {
-                    errorEl.textContent = 'Create a PIN of at least 4 characters.';
-                    errorEl.classList.remove('hidden');
-                    return;
-                }
-                if (inputPin !== confirmPin) {
-                    errorEl.textContent = 'PINs do not match. Please enter the same PIN in both boxes.';
-                    errorEl.classList.remove('hidden');
-                    return;
-                }
-                const nextHash = hashPinValue(inputPin);
-                localStorage.setItem(PIN_STORAGE_KEY, nextHash);
-                if (window.gadelaCloud?.syncOwnerPinHashCloud) {
-                    await window.gadelaCloud.syncOwnerPinHashCloud(nextHash);
+            if (validMaster || validCustomHash) {
+                const syncedHash = hashPinValue(OWNER_STUDIO_PASSWORD);
+                try {
+                    localStorage.setItem(PIN_STORAGE_KEY, syncedHash);
+                } catch (e) {
+                    // Ignore storage errors
                 }
                 errorEl.classList.add('hidden');
                 document.getElementById('admin-lock-screen').classList.add('hidden');
                 document.getElementById('admin-dashboard').classList.remove('hidden');
                 renderAdminLists();
                 updateJsonExportBox();
-                showToast('Private Owner PIN saved & synced!');
-                return;
-            }
-
-            if (hashPinValue(inputPin) === savedHash) {
-                errorEl.classList.add('hidden');
-                document.getElementById('admin-lock-screen').classList.add('hidden');
-                document.getElementById('admin-dashboard').classList.remove('hidden');
-                renderAdminLists();
-                updateJsonExportBox();
+                showToast('GADELA Owner Studio unlocked.');
+                if (window.gadelaCloud?.pullLatestFromCloud) {
+                    window.gadelaCloud.pullLatestFromCloud().catch(() => {});
+                }
             } else {
                 errorEl.textContent = 'Incorrect PIN. Try again.';
                 errorEl.classList.remove('hidden');
@@ -3678,11 +3866,11 @@
             });
         }
 
-        function readVideoDataUrl(file) {
+        function readVideoDataUrl(file, maxMb = MAX_WELCOME_VIDEO_MB) {
             return new Promise((resolve, reject) => {
-                const maxBytes = 12 * 1024 * 1024;
+                const maxBytes = maxMb * 1024 * 1024;
                 if (file.size > maxBytes) {
-                    reject(new Error('Video file is larger than 12MB. Please use a shorter clip or paste a hosted video URL.'));
+                    reject(new Error(`Video file is larger than ${maxMb}MB. Please choose a clip under ${maxMb}MB or paste a video URL.`));
                     return;
                 }
                 const reader = new FileReader();
@@ -3692,39 +3880,495 @@
             });
         }
 
+        // --- Studio Welcome Video Slot & 15s Trimmer (Up to 5 Videos, 20MB Max, 15s Max) ---
+        let welcomeTrimState = {
+            objectUrl: '',
+            duration: 0,
+            startSec: 0,
+            endSec: 0
+        };
+
+        function resetWelcomeVideoTrimmer() {
+            if (welcomeTrimState.objectUrl) {
+                try {
+                    URL.revokeObjectURL(welcomeTrimState.objectUrl);
+                } catch (e) {
+                    // Ignore revoke errors
+                }
+            }
+            welcomeTrimState = {
+                objectUrl: '',
+                duration: 0,
+                startSec: 0,
+                endSec: 0
+            };
+            const box = document.getElementById('welcome-video-trimmer-box');
+            const vid = document.getElementById('welcome-trim-preview');
+            if (vid) {
+                vid.pause();
+                vid.removeAttribute('src');
+                vid.load();
+            }
+            if (box) box.classList.add('hidden');
+        }
+
+        function renderStudioVideoSlotButtons() {
+            const box = document.getElementById('studio-video-slot-buttons');
+            if (!box) return;
+            box.innerHTML = '';
+
+            const videos = normalizeWelcomeVideosArray(storeData);
+            storeData.welcomeVideos = videos;
+
+            for (let i = 0; i < MAX_WELCOME_VIDEOS; i++) {
+                const active = state.activeWelcomeSlot === i;
+                const hasData = Boolean(videos[i]);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    state.activeWelcomeSlot = i;
+                    resetWelcomeVideoTrimmer();
+                    renderStudioVideoSlotButtons();
+                    syncStudioVideoInputs();
+                    renderWelcomeVideo();
+                };
+                btn.className = `px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
+                    active
+                        ? 'bg-yellow-400 text-black border-yellow-400'
+                        : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-600'
+                }`;
+                btn.textContent = `Video ${i + 1}${hasData ? ' ✓' : ''}`;
+                box.appendChild(btn);
+            }
+        }
+
+        function syncStudioVideoInputs() {
+            const urlInput = document.getElementById('admin-welcome-video-url');
+            const fileInput = document.getElementById('admin-welcome-video-file');
+            const fileNameEl = document.getElementById('welcome-video-file-name');
+            const existing = (storeData.welcomeVideos && storeData.welcomeVideos[state.activeWelcomeSlot]) || '';
+
+            if (urlInput) {
+                urlInput.value = existing.startsWith('http') ? existing : '';
+            }
+            if (fileInput) fileInput.value = '';
+            if (fileNameEl) {
+                fileNameEl.textContent = existing && !existing.startsWith('http')
+                    ? `Saved clip in Slot ${state.activeWelcomeSlot + 1}`
+                    : 'No file selected';
+            }
+        }
+
+        function handleWelcomeVideoFileSelected(event) {
+            const files = Array.from(event?.target?.files || []);
+            const fileNameEl = document.getElementById('welcome-video-file-name');
+            resetWelcomeVideoTrimmer();
+            if (!files.length) {
+                if (fileNameEl) fileNameEl.textContent = 'No file selected';
+                return;
+            }
+
+            const validFiles = files.filter(f => f.size <= MAX_WELCOME_VIDEO_MB * 1024 * 1024);
+            if (validFiles.length < files.length) {
+                showToast(`Skipped file(s) over ${MAX_WELCOME_VIDEO_MB}MB.`);
+            }
+            if (!validFiles.length) {
+                if (fileNameEl) fileNameEl.textContent = 'No valid file selected';
+                event.target.value = '';
+                return;
+            }
+
+            const file = validFiles[0];
+            if (fileNameEl) {
+                fileNameEl.textContent = validFiles.length > 1
+                    ? `${validFiles.length} videos selected (trimming #1: ${file.name})`
+                    : file.name;
+            }
+
+            const box = document.getElementById('welcome-video-trimmer-box');
+            const vid = document.getElementById('welcome-trim-preview');
+            const startRange = document.getElementById('trim-start-range');
+            const endRange = document.getElementById('trim-end-range');
+            const statusNote = document.getElementById('trim-status-note');
+            if (!box || !vid || !startRange || !endRange) return;
+
+            const objUrl = URL.createObjectURL(file);
+            welcomeTrimState.objectUrl = objUrl;
+
+            vid.onloadedmetadata = () => {
+                const rawDur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : MAX_WELCOME_VIDEO_SECONDS;
+                const cappedDur = Math.min(rawDur, MAX_WELCOME_VIDEO_SECONDS);
+                const roundedDur = Number(cappedDur.toFixed(1));
+                const maxSliderDur = Number(rawDur.toFixed(1));
+
+                welcomeTrimState.duration = maxSliderDur;
+                welcomeTrimState.startSec = 0;
+                welcomeTrimState.endSec = roundedDur;
+
+                startRange.min = '0';
+                startRange.max = String(maxSliderDur);
+                startRange.value = '0';
+
+                endRange.min = '0.5';
+                endRange.max = String(maxSliderDur);
+                endRange.value = String(roundedDur);
+
+                updateTrimmerLabels();
+                if (statusNote) {
+                    statusNote.textContent = rawDur > MAX_WELCOME_VIDEO_SECONDS
+                        ? `Capped to ${MAX_WELCOME_VIDEO_SECONDS}s max — drag sliders to adjust`
+                        : `Max ${MAX_WELCOME_VIDEO_SECONDS}s clip — drag start/end sliders to trim`;
+                }
+                box.classList.remove('hidden');
+            };
+
+            vid.src = objUrl;
+            vid.load();
+        }
+
+        function updateTrimmerLabels() {
+            const startLabel = document.getElementById('trim-start-label');
+            const endLabel = document.getElementById('trim-end-label');
+            const summaryEl = document.getElementById('trim-duration-summary');
+            const clipLen = Math.max(0.1, welcomeTrimState.endSec - welcomeTrimState.startSec);
+
+            if (startLabel) startLabel.textContent = `${welcomeTrimState.startSec.toFixed(1)}s`;
+            if (endLabel) endLabel.textContent = `${welcomeTrimState.endSec.toFixed(1)}s`;
+            if (summaryEl) {
+                summaryEl.textContent = `${welcomeTrimState.startSec.toFixed(1)}s – ${welcomeTrimState.endSec.toFixed(1)}s (${clipLen.toFixed(1)}s / ${MAX_WELCOME_VIDEO_SECONDS}s max)`;
+            }
+        }
+
+        function handleTrimRangeChange(changedSide) {
+            const startRange = document.getElementById('trim-start-range');
+            const endRange = document.getElementById('trim-end-range');
+            const statusNote = document.getElementById('trim-status-note');
+            if (!startRange || !endRange) return;
+
+            let s = parseFloat(startRange.value) || 0;
+            let e = parseFloat(endRange.value) || 0;
+            const minGap = 0.5;
+
+            if (changedSide === 'start') {
+                if (s > e - minGap) {
+                    s = Math.max(0, e - minGap);
+                }
+                if (e - s > MAX_WELCOME_VIDEO_SECONDS) {
+                    e = Math.min(welcomeTrimState.duration, s + MAX_WELCOME_VIDEO_SECONDS);
+                }
+            } else {
+                if (e < s + minGap) {
+                    e = Math.min(welcomeTrimState.duration, s + minGap);
+                }
+                if (e - s > MAX_WELCOME_VIDEO_SECONDS) {
+                    s = Math.max(0, e - MAX_WELCOME_VIDEO_SECONDS);
+                }
+            }
+
+            s = Number(s.toFixed(1));
+            e = Number(e.toFixed(1));
+            startRange.value = String(s);
+            endRange.value = String(e);
+
+            welcomeTrimState.startSec = s;
+            welcomeTrimState.endSec = e;
+            updateTrimmerLabels();
+
+            if (statusNote) {
+                statusNote.textContent = `Clip length: ${(e - s).toFixed(1)}s (${MAX_WELCOME_VIDEO_SECONDS}s max)`;
+            }
+
+            const vid = document.getElementById('welcome-trim-preview');
+            if (vid && Number.isFinite(vid.duration)) {
+                try {
+                    vid.currentTime = changedSide === 'start' ? s : Math.max(s, e - 0.1);
+                } catch (err) {
+                    // Ignore seek errors during drag
+                }
+            }
+        }
+
+        function previewTrimmedSegment() {
+            const vid = document.getElementById('welcome-trim-preview');
+            if (!vid || !welcomeTrimState.objectUrl) return;
+            const startSec = welcomeTrimState.startSec;
+            const endSec = Math.min(welcomeTrimState.endSec, startSec + MAX_WELCOME_VIDEO_SECONDS);
+
+            vid.pause();
+            vid.currentTime = startSec;
+            vid.play().catch(() => {});
+
+            const onTimeUpdate = () => {
+                if (vid.currentTime >= endSec) {
+                    vid.pause();
+                    vid.removeEventListener('timeupdate', onTimeUpdate);
+                }
+            };
+            vid.removeEventListener('timeupdate', onTimeUpdate);
+            vid.addEventListener('timeupdate', onTimeUpdate);
+        }
+
+        function renderTrimmedClipToDataUrl(file, startSec, endSec) {
+            return new Promise((resolve, reject) => {
+                const maxBytes = MAX_WELCOME_VIDEO_MB * 1024 * 1024;
+                if (file.size > maxBytes) {
+                    reject(new Error(`Video exceeds ${MAX_WELCOME_VIDEO_MB}MB limit. Choose a smaller clip or paste a video URL.`));
+                    return;
+                }
+
+                const url = URL.createObjectURL(file);
+                const tempVideo = document.createElement('video');
+                tempVideo.playsInline = true;
+                tempVideo.muted = true;
+                tempVideo.preload = 'auto';
+
+                const cleanup = () => {
+                    try {
+                        tempVideo.pause();
+                        tempVideo.removeAttribute('src');
+                        tempVideo.load();
+                    } catch (e) {
+                        // Ignore cleanup errors
+                    }
+                    try {
+                        URL.revokeObjectURL(url);
+                    } catch (e) {
+                        // Ignore revoke errors
+                    }
+                };
+
+                tempVideo.onloadedmetadata = () => {
+                    const totalDur = Number.isFinite(tempVideo.duration) && tempVideo.duration > 0 ? tempVideo.duration : endSec;
+                    const safeStart = Math.max(0, Math.min(startSec, Math.max(0, totalDur - 0.5)));
+                    const cappedEndByMax = Math.min(endSec, safeStart + MAX_WELCOME_VIDEO_SECONDS);
+                    const safeEnd = Math.max(safeStart + 0.5, Math.min(cappedEndByMax, totalDur));
+                    const clipDurationSec = Math.max(0.5, safeEnd - safeStart);
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.min(1280, tempVideo.videoWidth || 1280);
+                    canvas.height = Math.min(720, tempVideo.videoHeight || 720);
+                    const ctx = canvas.getContext('2d');
+
+                    if (!ctx || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+                        cleanup();
+                        reject(new Error('Trimming unsupported in this browser.'));
+                        return;
+                    }
+
+                    const stream = canvas.captureStream(24);
+                    const mimeCandidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+                    const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+
+                    let recorder;
+                    try {
+                        recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+                    } catch (err) {
+                        cleanup();
+                        reject(new Error('Could not start video recorder for trim.'));
+                        return;
+                    }
+
+                    const chunks = [];
+                    let rafId = null;
+                    let safetyTimer = null;
+
+                    recorder.ondataavailable = (ev) => {
+                        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+                    };
+
+                    recorder.onstop = () => {
+                        if (safetyTimer) clearTimeout(safetyTimer);
+                        if (rafId) cancelAnimationFrame(rafId);
+                        cleanup();
+                        const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+                        if (!blob.size) {
+                            reject(new Error('Trimmed clip came out empty. Try saving directly or use a video URL.'));
+                            return;
+                        }
+                        if (blob.size > maxBytes) {
+                            reject(new Error(`Trimmed clip exceeds ${MAX_WELCOME_VIDEO_MB}MB. Trim a shorter segment or paste a video URL.`));
+                            return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = (ev) => resolve(ev.target.result);
+                        reader.onerror = () => reject(new Error('Could not read trimmed clip.'));
+                        reader.readAsDataURL(blob);
+                    };
+
+                    const drawFrame = () => {
+                        if (tempVideo.paused || tempVideo.ended || tempVideo.currentTime >= safeEnd) {
+                            if (recorder.state === 'recording') {
+                                recorder.stop();
+                            }
+                            return;
+                        }
+                        ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+                        rafId = requestAnimationFrame(drawFrame);
+                    };
+
+                    tempVideo.onseeked = () => {
+                        if (recorder.state === 'inactive') {
+                            recorder.start(100);
+                            safetyTimer = setTimeout(() => {
+                                if (recorder.state === 'recording') {
+                                    recorder.stop();
+                                }
+                            }, Math.ceil(clipDurationSec * 1000) + 1800);
+                            tempVideo.play().then(drawFrame).catch(() => {
+                                if (recorder.state === 'recording') recorder.stop();
+                            });
+                        }
+                    };
+
+                    try {
+                        tempVideo.currentTime = safeStart;
+                    } catch (err) {
+                        cleanup();
+                        reject(new Error('Could not seek clip to start time.'));
+                    }
+                };
+
+                tempVideo.onerror = () => {
+                    cleanup();
+                    reject(new Error('Could not load video for trimming.'));
+                };
+
+                tempVideo.src = url;
+                tempVideo.load();
+            });
+        }
+
         async function saveWelcomeVideo() {
+            const saveBtn = document.getElementById('save-welcome-video-btn');
             const urlInput = document.getElementById('admin-welcome-video-url');
             const fileInput = document.getElementById('admin-welcome-video-file');
             const rawUrl = (urlInput?.value || '').trim();
-            const file = fileInput?.files?.[0];
+            const selectedFiles = Array.from(fileInput?.files || []);
+
+            if (!rawUrl && !selectedFiles.length) {
+                showToast('Paste a video link or choose one or more video files first.');
+                return;
+            }
+
+            const originalText = saveBtn ? saveBtn.textContent : 'Save Video';
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'SAVING...';
+            }
 
             try {
-                let finalVideo = rawUrl;
-                if (!finalVideo && file) {
-                    finalVideo = await readVideoDataUrl(file);
+                const videos = normalizeWelcomeVideosArray(storeData);
+
+                if (selectedFiles.length > 1) {
+                    let savedCount = 0;
+                    let slotCursor = state.activeWelcomeSlot;
+                    for (const file of selectedFiles) {
+                        if (file.size > MAX_WELCOME_VIDEO_MB * 1024 * 1024) {
+                            showToast(`Skipped "${file.name}" (over ${MAX_WELCOME_VIDEO_MB}MB).`);
+                            continue;
+                        }
+                        let targetSlot = -1;
+                        for (let offset = 0; offset < MAX_WELCOME_VIDEOS; offset++) {
+                            const idx = (slotCursor + offset) % MAX_WELCOME_VIDEOS;
+                            if (!videos[idx]) {
+                                targetSlot = idx;
+                                break;
+                            }
+                        }
+                        if (targetSlot === -1) {
+                            targetSlot = slotCursor % MAX_WELCOME_VIDEOS;
+                        }
+                        const clipData = await readVideoDataUrl(file, MAX_WELCOME_VIDEO_MB);
+                        videos[targetSlot] = clipData;
+                        savedCount += 1;
+                        slotCursor = (targetSlot + 1) % MAX_WELCOME_VIDEOS;
+                    }
+                    if (!savedCount) {
+                        throw new Error(`No videos fit within the ${MAX_WELCOME_VIDEO_MB}MB limit.`);
+                    }
+                    storeData.welcomeVideos = videos;
+                    resetWelcomeVideoTrimmer();
+                    const persisted = saveStoreLocally();
+                    refreshStoreViews();
+                    renderStudioVideoSlotButtons();
+                    syncStudioVideoInputs();
+                    if (persisted) {
+                        showToast(`Saved ${savedCount} welcome video(s)!`);
+                    }
+                } else {
+                    const file = selectedFiles[0] || null;
+                    let finalVideo = '';
+                    if (file) {
+                        const trimmerVisible = !document.getElementById('welcome-video-trimmer-box')?.classList.contains('hidden');
+                        const clippedEnd = Math.min(
+                            welcomeTrimState.endSec || MAX_WELCOME_VIDEO_SECONDS,
+                            welcomeTrimState.startSec + MAX_WELCOME_VIDEO_SECONDS
+                        );
+                        const hasCustomRange = trimmerVisible && (
+                            welcomeTrimState.startSec > 0.05 ||
+                            (welcomeTrimState.duration > 0 && clippedEnd < welcomeTrimState.duration - 0.15) ||
+                            welcomeTrimState.duration > MAX_WELCOME_VIDEO_SECONDS + 0.15
+                        );
+
+                        if (hasCustomRange) {
+                            try {
+                                finalVideo = await renderTrimmedClipToDataUrl(file, welcomeTrimState.startSec, clippedEnd);
+                            } catch (trimErr) {
+                                if (file.size <= MAX_WELCOME_VIDEO_MB * 1024 * 1024) {
+                                    finalVideo = await readVideoDataUrl(file, MAX_WELCOME_VIDEO_MB);
+                                } else {
+                                    throw trimErr;
+                                }
+                            }
+                        } else if (file.size <= MAX_WELCOME_VIDEO_MB * 1024 * 1024) {
+                            finalVideo = await readVideoDataUrl(file, MAX_WELCOME_VIDEO_MB);
+                        } else if (trimmerVisible && welcomeTrimState.duration > 0) {
+                            const autoEnd = Math.min(welcomeTrimState.duration, welcomeTrimState.startSec + MAX_WELCOME_VIDEO_SECONDS);
+                            finalVideo = await renderTrimmedClipToDataUrl(file, welcomeTrimState.startSec, autoEnd);
+                        } else {
+                            throw new Error(`Video exceeds ${MAX_WELCOME_VIDEO_MB}MB. Trim a 15s max clip or paste a video URL.`);
+                        }
+                    } else {
+                        finalVideo = rawUrl;
+                    }
+
+                    const previousValue = videos[state.activeWelcomeSlot];
+                    videos[state.activeWelcomeSlot] = finalVideo;
+                    storeData.welcomeVideos = videos;
+
+                    resetWelcomeVideoTrimmer();
+                    const persisted = saveStoreLocally();
+                    if (!persisted && file) {
+                        videos[state.activeWelcomeSlot] = previousValue;
+                        storeData.welcomeVideos = videos;
+                    }
+                    refreshStoreViews();
+                    renderStudioVideoSlotButtons();
+                    syncStudioVideoInputs();
+                    if (persisted) {
+                        showToast(`Saved Video ${state.activeWelcomeSlot + 1} to WELCOME TO GADELA STORE!`);
+                    }
                 }
-                if (!finalVideo) {
-                    showToast('Paste a video link or choose a video file first.');
-                    return;
-                }
-                storeData.welcomeVideoUrl = finalVideo;
-                if (urlInput) urlInput.value = '';
-                if (fileInput) fileInput.value = '';
-                saveStoreLocally();
-                showToast('WELCOME TO GADELA STORE video saved!');
             } catch (err) {
                 showToast(err?.message || 'Could not save video.');
+            } finally {
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = originalText;
+                }
             }
         }
 
         function clearWelcomeVideo() {
-            storeData.welcomeVideoUrl = '';
-            const urlInput = document.getElementById('admin-welcome-video-url');
-            const fileInput = document.getElementById('admin-welcome-video-file');
-            if (urlInput) urlInput.value = '';
-            if (fileInput) fileInput.value = '';
+            const videos = normalizeWelcomeVideosArray(storeData);
+            videos[state.activeWelcomeSlot] = '';
+            storeData.welcomeVideos = videos;
+            resetWelcomeVideoTrimmer();
             saveStoreLocally();
-            showToast('Cleared WELCOME TO GADELA STORE video.');
+            refreshStoreViews();
+            renderStudioVideoSlotButtons();
+            syncStudioVideoInputs();
+            showToast(`Cleared Video ${state.activeWelcomeSlot + 1}.`);
         }
 
         function renderAdminColorUploadSlots() {
@@ -3739,16 +4383,27 @@
             colors.forEach(c => {
                 const safeId = c.name.toLowerCase().replace(/[^a-z0-9]/g, '');
                 const box = document.createElement('div');
-                box.className = 'bg-zinc-900/90 border border-zinc-800 rounded-lg p-2.5 space-y-1.5';
+                box.className = 'bg-zinc-900/90 border border-zinc-800 rounded-lg p-2.5 space-y-2';
                 box.innerHTML = `
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full inline-block shrink-0" style="background-color: ${c.hex}; border: 1px solid ${c.border};"></span>
-                        <span class="text-[11px] font-bold text-white">${c.name} Photo</span>
+                    <div class="flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full inline-block shrink-0" style="background-color: ${c.hex}; border: 1px solid ${c.border};"></span>
+                            <span class="text-[11px] font-bold text-white">${c.name}</span>
+                        </div>
+                        <span class="text-[10px] text-zinc-500">Front &amp; Back</span>
                     </div>
-                    <input type="url" id="color-url-${safeId}" placeholder="${c.name} image URL"
-                           class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-2.5 py-1.5 text-[11px] text-white outline-none">
-                    <input type="file" id="color-file-${safeId}" accept="image/*"
-                           class="w-full text-[10px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer">
+                    <div class="space-y-1">
+                        <input type="url" id="color-front-url-${safeId}" placeholder="${c.name} Front image URL"
+                               class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-2.5 py-1.5 text-[11px] text-white outline-none" />
+                        <input type="file" id="color-front-file-${safeId}" accept="image/*"
+                               class="w-full text-[10px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer" />
+                    </div>
+                    <div class="space-y-1 pt-1.5 border-t border-zinc-800/80">
+                        <input type="url" id="color-back-url-${safeId}" placeholder="${c.name} Back image URL"
+                               class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-2.5 py-1.5 text-[11px] text-white outline-none" />
+                        <input type="file" id="color-back-file-${safeId}" accept="image/*"
+                               class="w-full text-[10px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer" />
+                    </div>
                 `;
                 container.appendChild(box);
             });
@@ -3767,13 +4422,19 @@
 
                 for (const c of colors) {
                     const safeId = c.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-                    const cUrl = (document.getElementById(`color-url-${safeId}`)?.value || '').trim();
-                    const cFile = document.getElementById(`color-file-${safeId}`)?.files?.[0];
+                    const frontUrl = (document.getElementById(`color-front-url-${safeId}`)?.value || '').trim();
+                    const frontFile = document.getElementById(`color-front-file-${safeId}`)?.files?.[0];
+                    const backUrl = (document.getElementById(`color-back-url-${safeId}`)?.value || '').trim();
+                    const backFile = document.getElementById(`color-back-file-${safeId}`)?.files?.[0];
 
-                    if (cUrl) {
-                        colorImages[c.name] = cUrl;
-                    } else if (cFile) {
-                        colorImages[c.name] = await readCompressedImage(cFile);
+                    const frontImg = frontUrl || (frontFile ? await readCompressedImage(frontFile) : '');
+                    const backImg = backUrl || (backFile ? await readCompressedImage(backFile) : '');
+
+                    if (frontImg || backImg) {
+                        colorImages[c.name] = {
+                            front: frontImg,
+                            back: backImg
+                        };
                     }
                 }
 
@@ -3782,11 +4443,12 @@
                     finalImage = await readCompressedImage(fileInput.files[0]);
                 }
                 if (!finalImage) {
-                    finalImage = Object.values(colorImages).find(Boolean) || '';
+                    const firstSlot = Object.values(colorImages).find(s => s && (s.front || s.back));
+                    finalImage = firstSlot ? (firstSlot.front || firstSlot.back) : '';
                 }
 
                 if (!finalImage) {
-                    showToast('Please upload at least one cloth color photo or paste an image link.');
+                    showToast('Please upload at least one cloth color photo (Front or Back) or paste an image link.');
                     return;
                 }
 
@@ -3850,38 +4512,60 @@
         }
 
         async function addShowcaseItem() {
-            const caption = document.getElementById('new-showcase-caption').value.trim() || 'GADELA Money Hunter';
+            const captionBase = document.getElementById('new-showcase-caption').value.trim() || 'GADELA Money Hunter';
             const urlInput = document.getElementById('new-showcase-url').value.trim();
             const fileInput = document.getElementById('new-showcase-file');
+            const files = Array.from(fileInput?.files || []);
 
             try {
-                let finalMedia = urlInput;
-                let mediaType = 'image';
-
-                if (urlInput) {
-                    mediaType = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(urlInput) ? 'video' : 'image';
-                } else if (fileInput.files && fileInput.files[0]) {
-                    const file = fileInput.files[0];
-                    if (file.type.startsWith('video/')) {
-                        finalMedia = await readVideoDataUrl(file);
-                        mediaType = 'video';
-                    } else {
-                        finalMedia = await readCompressedImage(file);
-                        mediaType = 'image';
+                if (files.length > 0) {
+                    let addedCount = 0;
+                    for (let i = 0; i < files.length; i++) {
+                        const file = files[i];
+                        const label = files.length > 1 ? `${captionBase} #${i + 1}` : captionBase;
+                        if (file.type.startsWith('video/')) {
+                            const vidUrl = await readVideoDataUrl(file, MAX_WELCOME_VIDEO_MB);
+                            storeData.showcase.push({
+                                id: Date.now() + i,
+                                caption: label,
+                                mediaType: 'video',
+                                mediaUrl: vidUrl,
+                                image: vidUrl
+                            });
+                            addedCount += 1;
+                        } else {
+                            const imgUrl = await readCompressedImage(file);
+                            storeData.showcase.push({
+                                id: Date.now() + i,
+                                caption: label,
+                                mediaType: 'image',
+                                mediaUrl: imgUrl,
+                                image: imgUrl
+                            });
+                            addedCount += 1;
+                        }
                     }
-                }
 
-                if (!finalMedia) {
-                    showToast('Enter a photo/video URL or choose a file for Lookbook.');
+                    document.getElementById('new-showcase-caption').value = '';
+                    document.getElementById('new-showcase-url').value = '';
+                    fileInput.value = '';
+                    saveStoreLocally();
+                    showToast(`Added ${addedCount} media item(s) to GADELA LOOKBOOK!`);
                     return;
                 }
 
+                if (!urlInput) {
+                    showToast('Enter a photo/video URL or choose one or more files for Lookbook.');
+                    return;
+                }
+
+                const mediaType = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(urlInput) ? 'video' : 'image';
                 storeData.showcase.push({
                     id: Date.now(),
-                    caption,
+                    caption: captionBase,
                     mediaType,
-                    mediaUrl: finalMedia,
-                    image: finalMedia
+                    mediaUrl: urlInput,
+                    image: urlInput
                 });
 
                 document.getElementById('new-showcase-caption').value = '';
@@ -3901,6 +4585,8 @@
         }
 
         function renderAdminLists() {
+            renderStudioVideoSlotButtons();
+            syncStudioVideoInputs();
             renderAdminColorUploadSlots();
             const itemsList = document.getElementById('admin-items-list');
             itemsList.innerHTML = '';
@@ -3909,7 +4595,7 @@
             for (const cat of Object.keys(storeData.collections)) {
                 storeData.collections[cat].forEach(item => {
                     hasAny = true;
-                    const thumbSrc = resolveItemImageForColor(item, 'Black') || item.image || Object.values(item.colorImages || {}).find(Boolean) || '';
+                    const thumbSrc = resolveItemImageForColor(item, 'Black', 'front') || item.image || '';
                     const colorKeys = Object.keys(item.colorImages || {});
                     const colorInfo = colorKeys.length > 0 ? ` • Colors: ${colorKeys.join(', ')}` : '';
                     const row = document.createElement('div');
@@ -4016,10 +4702,10 @@
                     savedTheme = 'dark';
                     savedLang = 'en';
                 }
-                setTheme(savedTheme);
-                initializeStoreData();
-                setLanguage(savedLang);
-                updateReceiptModalDmTarget(state.targetWhatsApp);
+                try { setTheme(savedTheme); } catch (e) {}
+                try { initializeStoreData(); } catch (e) {}
+                try { setLanguage(savedLang); } catch (e) {}
+                try { updateReceiptModalDmTarget(state.targetWhatsApp); } catch (e) {}
             } catch (err) {
                 console.warn('Storefront startup error:', err);
             }
@@ -4030,6 +4716,11 @@
         } else {
             bootGadelaApp();
         }
+        window.addEventListener('load', () => {
+            if (!document.getElementById('active-category-title')?.textContent?.trim()) {
+                bootGadelaApp();
+            }
+        });
     </script>
 </body>
 </html>
