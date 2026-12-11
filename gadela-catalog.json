@@ -9,7 +9,56 @@
     ""
   ],
   "collections": {
-    "T-Shirt": [],
+    "T-Shirt": [
+      {
+        "id": "tshirt_1797021166876_q8liu",
+        "title": "“Red Demon\" Boxy Crop Tee",
+        "price": "22,030",
+        "image": "[Embedded Device Media ~45KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {
+          "Black": {
+            "front": "[Embedded Device Media ~45KB — click Download gadela-catalog.json for full file]",
+            "back": "[Embedded Device Media ~39KB — click Download gadela-catalog.json for full file]"
+          },
+          "White": {
+            "front": "[Embedded Device Media ~63KB — click Download gadela-catalog.json for full file]",
+            "back": "[Embedded Device Media ~33KB — click Download gadela-catalog.json for full file]"
+          },
+          "Pink": {
+            "front": "[Embedded Device Media ~68KB — click Download gadela-catalog.json for full file]",
+            "back": "[Embedded Device Media ~45KB — click Download gadela-catalog.json for full file]"
+          },
+          "Red": {
+            "front": "[Embedded Device Media ~59KB — click Download gadela-catalog.json for full file]",
+            "back": "[Embedded Device Media ~47KB — click Download gadela-catalog.json for full file]"
+          }
+        }
+      },
+      {
+        "id": "tshirt_1797021919230_k4vvz",
+        "title": "Gadela-Tribal",
+        "price": "25,753",
+        "image": "[Embedded Device Media ~59KB — click Download gadela-catalog.json for full file]",
+        "colorImages": {
+          "Black": {
+            "front": "[Embedded Device Media ~59KB — click Download gadela-catalog.json for full file]",
+            "back": "[Embedded Device Media ~57KB — click Download gadela-catalog.json for full file]"
+          },
+          "White": {
+            "front": "[Embedded Device Media ~49KB — click Download gadela-catalog.json for full file]",
+            "back": "[Embedded Device Media ~37KB — click Download gadela-catalog.json for full file]"
+          },
+          "Pink": {
+            "front": "[Embedded Device Media ~45KB — click Download gadela-catalog.json for full file]",
+            "back": "[Embedded Device Media ~72KB — click Download gadela-catalog.json for full file]"
+          },
+          "Red": {
+            "front": "[Embedded Device Media ~47KB — click Download gadela-catalog.json for full file]",
+            "back": "[Embedded Device Media ~74KB — click Download gadela-catalog.json for full file]"
+          }
+        }
+      }
+    ],
     "Hoodie": [],
     "Pants": [],
     "Shoe": [],
@@ -20,11 +69,6 @@
       "id": 1795438664230,
       "caption": "Street wear look",
       "image": "[Embedded Device Media ~117KB — click Download gadela-catalog.json for full file]"
-    },
-    {
-      "id": 1795438683864,
-      "caption": "Street wear look",
-      "image": "[Embedded Device Media ~152KB — click Download gadela-catalog.json for full file]"
     },
     {
       "id": 1795438695569,
@@ -42,30 +86,11 @@
       "image": "[Embedded Device Media ~118KB — click Download gadela-catalog.json for full file]"
     },
     {
-      "id": 1795438741769,
-      "caption": "Street wear look",
-      "image": "[Embedded Device Media ~85KB — click Download gadela-catalog.json for full file]"
-    },
-    {
-      "id": 1795497572389,
-      "caption": "Gadela Smilley look",
-      "mediaType": "image",
-      "mediaUrl": "[Embedded Device Media ~153KB — click Download gadela-catalog.json for full file]",
-      "image": "[Embedded Device Media ~153KB — click Download gadela-catalog.json for full file]"
-    },
-    {
       "id": 1795497593262,
       "caption": "Gadela Angel look",
       "mediaType": "image",
       "mediaUrl": "[Embedded Device Media ~67KB — click Download gadela-catalog.json for full file]",
       "image": "[Embedded Device Media ~67KB — click Download gadela-catalog.json for full file]"
-    },
-    {
-      "id": 1795497610302,
-      "caption": "Complete Gadela look",
-      "mediaType": "image",
-      "mediaUrl": "[Embedded Device Media ~130KB — click Download gadela-catalog.json for full file]",
-      "image": "[Embedded Device Media ~130KB — click Download gadela-catalog.json for full file]"
     },
     {
       "id": 1795497639352,
@@ -89,11 +114,67 @@
       "image": "[Embedded Device Media ~128KB — click Download gadela-catalog.json for full file]"
     },
     {
-      "id": 1795497733739,
-      "caption": "Keep spreading GADELA like gospel",
+      "id": "lb_1797020537994_0_qqwy",
+      "caption": "Gadela new collection #1",
       "mediaType": "image",
-      "mediaUrl": "[Embedded Device Media ~75KB — click Download gadela-catalog.json for full file]",
-      "image": "[Embedded Device Media ~75KB — click Download gadela-catalog.json for full file]"
+      "mediaUrl": "[Embedded Device Media ~85KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~85KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": "lb_1797020538249_1_w15k",
+      "caption": "Gadela new collection #2",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~80KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~80KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": "lb_1797020538313_2_qopp",
+      "caption": "Gadela new collection #3",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~84KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~84KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": "lb_1797020538377_3_elyt",
+      "caption": "Gadela new collection #4",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~93KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~93KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": "lb_1797020538449_4_e3mb",
+      "caption": "Gadela new collection #5",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~80KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~80KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": "lb_1797020538513_5_vuw2",
+      "caption": "Gadela new collection #6",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~84KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~84KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": "lb_1797020538578_6_zrlz",
+      "caption": "Gadela new collection #7",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~87KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~87KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": "lb_1797020538643_7_u7hr",
+      "caption": "Gadela new collection #8",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~88KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~88KB — click Download gadela-catalog.json for full file]"
+    },
+    {
+      "id": "lb_1797020538705_8_l5ly",
+      "caption": "Gadela new collection #9",
+      "mediaType": "image",
+      "mediaUrl": "[Embedded Device Media ~86KB — click Download gadela-catalog.json for full file]",
+      "image": "[Embedded Device Media ~86KB — click Download gadela-catalog.json for full file]"
     }
   ]
 }
